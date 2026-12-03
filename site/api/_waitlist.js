@@ -17,23 +17,32 @@ function configured() {
   return Boolean(process.env.WAITLIST_DATABASE_URL && process.env.WAITLIST_HMAC_KEY);
 }
 
-// One small pool per function instance. An idle connection dropped by the server must not crash it.
+// One small pool per function instance. Timeouts stay well inside the function's own limit so a slow
+// database still gets the friendly error, and an idle connection dropped by the server must not crash it.
 let pool;
 function db() {
   if (!pool) {
     pool = new Pool({
       connectionString: process.env.WAITLIST_DATABASE_URL,
       max: 2,
-      connectionTimeoutMillis: 10000,
-      idleTimeoutMillis: 10000,
+      connectionTimeoutMillis: 4000,
+      idleTimeoutMillis: 5000,
+      query_timeout: 5000,
     });
     pool.on('error', () => {});
   }
   return pool;
 }
 
+// A connection can die while the instance is frozen between requests. Postgres's own errors carry a
+// severity; anything else is the connection, so try once more on a fresh one.
 async function sql(query, params = []) {
-  return (await db().query(query, params)).rows;
+  try {
+    return (await db().query(query, params)).rows;
+  } catch (error) {
+    if (error.severity) throw error;
+    return (await db().query(query, params)).rows;
+  }
 }
 
 function hmac(value) {
