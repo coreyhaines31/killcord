@@ -37,7 +37,7 @@ Vercel env (Production and Preview, all sensitive):
 
 | Name | What |
 |---|---|
-| `WAITLIST_DATABASE_URL` | Prisma Postgres database `killcord-cloud` (workspace Corey's Apps): the direct URL with `options=-c role=prisma_application`, so the functions run as Prisma's built-in non-superuser role. Read at build time to open the form, and by the functions. |
+| `WAITLIST_DATABASE_URL` | Prisma Postgres database `killcord-cloud` (workspace Corey's Apps): the direct URL with `options=-c%20role%3Dprisma_application` in its query string, so the functions run as Prisma's built-in non-superuser role. Read at build time to open the form, and by the functions. |
 | `WAITLIST_HMAC_KEY` | Signs unsubscribe tokens and hashes IPs. Rotating it breaks links in emails already sent. |
 | `WAITLIST_REPLY_TO` | Optional. Where replies to the welcome email go; set in Vercel so the inbox stays out of the repo. Without it, replies go to the sending address. |
 | `POSTSHIBA_INJECT_AUTH` | `username:password` of a PostShiba SMTP credential on the `coreys-apps` cluster. |
@@ -48,10 +48,11 @@ Without the first two the page says signups open soon and the functions answer 5
 
 The table lives in its own `site` schema so the cloud app's Prisma-managed `public` schema never sees it. The functions reach it with node-postgres (`package.json` here exists only for that; Vercel runs `npm ci --omit=dev` before the build).
 
-Prisma Postgres has no custom roles or grants, so the `CREATE ROLE` and `GRANT` lines in the migration only apply to a self-managed Postgres. On Prisma the functions connect as `prisma_application`, which can read and write rows but cannot create or drop tables. Apply a migration with the database's direct URL:
+Prisma Postgres has no custom roles or grants, so the `CREATE ROLE` and `GRANT` lines at the end of the migration only work on a self-managed Postgres; on Prisma, leave them out or the whole file rolls back. There the functions connect as `prisma_application`, which can read and write rows but cannot create or drop tables. Apply the rest with the database's direct URL:
 
 ```sh
-psql "$PRISMA_DIRECT_URL" -v ON_ERROR_STOP=1 -f db/migrations/001_teams_waitlist.up.sql   # .down.sql reverts it, dropping every signup
+sed '/^-- The site.s function connects as kc_waitlist/,/^GRANT SELECT/d' db/migrations/001_teams_waitlist.up.sql \
+  | psql "$PRISMA_DIRECT_URL" -v ON_ERROR_STOP=1   # .down.sql reverts it, dropping every signup
 ```
 
 Read the list with `psql ... -c "SELECT email, company_size, providers, ref, must_have, created_at FROM site.teams_waitlist WHERE unsubscribed_at IS NULL ORDER BY created_at"`.
