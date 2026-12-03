@@ -1,7 +1,8 @@
 // Shared by the Teams waitlist functions. Files starting with _ are not routes on Vercel.
-// No dependencies: Postgres over Neon's HTTP endpoint, email over PostShiba's HTTP inject.
+// Postgres through node-postgres (the only dependency), email over PostShiba's HTTP inject.
 
 const crypto = require('crypto');
+const { Pool } = require('pg');
 
 const INJECT_URL = 'https://inject.postshiba.com/api/inject/v1';
 const FROM = 'corey@mail.killcord.app';
@@ -16,20 +17,32 @@ function configured() {
   return Boolean(process.env.WAITLIST_DATABASE_URL && process.env.WAITLIST_HMAC_KEY);
 }
 
-// Same wire format as @neondatabase/serverless: POST {query, params} to https://api.<host>/sql.
-async function sql(query, params = []) {
-  const url = process.env.WAITLIST_DATABASE_URL;
-  const host = new URL(url).hostname.replace(/^[^.]+\./, 'api.');
-  const response = await fetch(`https://${host}/sql`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'Neon-Connection-String': url },
-    body: JSON.stringify({ query, params }),
-  });
-  if (!response.ok) {
-    const detail = await response.json().catch(() => ({}));
-    throw new Error(`database answered ${response.status}${detail.code ? ` (${detail.code})` : ''}`);
+// One small pool per function instance. Timeouts stay well inside the function's own limit so a slow
+// database still gets the friendly error, and an idle connection dropped by the server must not crash it.
+let pool;
+function db() {
+  if (!pool) {
+    pool = new Pool({
+      connectionString: process.env.WAITLIST_DATABASE_URL,
+      max: 2,
+      connectionTimeoutMillis: 4000,
+      idleTimeoutMillis: 5000,
+      query_timeout: 5000,
+    });
+    pool.on('error', () => {});
   }
-  return (await response.json()).rows;
+  return pool;
+}
+
+// A connection can die while the instance is frozen between requests. Postgres's own errors carry a
+// severity; anything else is the connection, so try once more on a fresh one.
+async function sql(query, params = []) {
+  try {
+    return (await db().query(query, params)).rows;
+  } catch (error) {
+    if (error.severity) throw error;
+    return (await db().query(query, params)).rows;
+  }
 }
 
 function hmac(value) {
