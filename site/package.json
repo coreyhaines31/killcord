@@ -1,0 +1,8 @@
+{
+  "name": "killcord-site",
+  "private": true,
+  "description": "Dependencies for the functions in api/. The site itself is built by scripts/build.py.",
+  "dependencies": {
+    "pg": "^8.23.1"
+  }
+}
