@@ -108,8 +108,8 @@ for page in pages:
     values['url'] = site + path.removesuffix('index.html')
     values['structured_data'] = structured_data(page, values['url'])
     values['og_image'] = site + 'og.png'
-    # Only the homepage and /teams/ mount panel mockups.
-    values['page_css'] = '  <link rel="stylesheet" href="/popover.css">\n' if path in ('index.html', 'teams/index.html') else ''
+    # Only the homepage, /teams/ and /demo/ mount panel mockups.
+    values['page_css'] = '  <link rel="stylesheet" href="/popover.css">\n' if path in ('index.html', 'teams/index.html', 'demo/index.html') else ''
     values['content'] = fill(page['content'] if 'content' in page else (source / 'pages' / path).read_text().strip())
     target = output / path
     target.parent.mkdir(parents=True, exist_ok=True)
