@@ -1,0 +1,17 @@
+# Kill Cord
+
+> Kill Cord is a free, source-available macOS menu bar app (macOS 14 or later) that shows today's and this month's API spend per provider, what's left on prepaid credits, and how fresh each number is. It walks you through turning on each provider's own spending caps. Keys stay in the Mac's Keychain and go only to the provider they belong to. The app has no telemetry and no account.
+
+## Pages
+
+- [Home](https://killcord.app/): what Kill Cord shows, the caps audit, and the providers it reads
+- [Live demo](https://killcord.app/demo/): an interactive web copy of the menu bar panel on sample data. Open providers, switch the menu bar between today and this month, put the Mac to sleep to see numbers marked not live, and work through the caps audit. It reads no keys and calls no provider.
+- [Check API spend by service](https://killcord.app/track/): how to see spend, balances, and caps for each supported service
+- [Kill Cord Teams](https://killcord.app/teams/): the planned version for companies, with a waitlist
+- [Privacy](https://killcord.app/privacy/): where keys are kept and what the app and site collect
+
+## Get it
+
+- [Download for Mac](https://github.com/coreyhaines31/killcord/releases/latest/download/KillCord.dmg)
+- Homebrew: `brew install --cask coreyhaines31/tap/killcord`
+- [Source code](https://github.com/coreyhaines31/killcord)
