@@ -9,6 +9,16 @@
     "updated": "2026-11-24"
   },
   {
+    "path": "demo/index.html",
+    "title": "Kill Cord Live Demo: Try the API Spend Panel",
+    "crumb": "Live demo",
+    "description": "Try Kill Cord’s menu bar panel in your browser with sample data: open providers, see how fresh each number is, and work through the caps audit.",
+    "og_title": "Try Kill Cord’s panel: a live demo with sample data",
+    "og_description": "Open providers, put the Mac to sleep, switch today and this month, and walk through each provider’s spending caps, all in your browser.",
+    "body_class": "demo-page",
+    "updated": "2026-12-03"
+  },
+  {
     "path": "privacy/index.html",
     "title": "Privacy: Where Kill Cord Keeps Your API Keys",
     "crumb": "Privacy",
