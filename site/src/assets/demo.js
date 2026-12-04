@@ -407,7 +407,9 @@
     state.checking = true;
     render('#refresh');
     say('Checking every connected provider…');
+    const started = state;
     setTimeout(() => {
+      if (state !== started) return; // the demo was reset while checking
       state.now += 1;
       state.checking = false;
       state.conns.forEach((c) => {
@@ -497,7 +499,9 @@
     if (t.id === 'check-now') {
       state.checking = true;
       render('#check-now');
+      const started = state;
       setTimeout(() => {
+        if (state !== started) return;
         state.checking = false;
         const group = CAPS.find((g) => g.provider === state.capsProvider);
         let note = 'Checked with your key just now.';
