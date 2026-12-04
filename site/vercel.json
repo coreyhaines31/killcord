@@ -2,7 +2,7 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
   "buildCommand": "make lint",
-  "installCommand": "",
+  "installCommand": "npm ci --omit=dev",
   "outputDirectory": "dist",
   "trailingSlash": true,
   "headers": [
