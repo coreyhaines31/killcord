@@ -13,6 +13,19 @@ extension SignalLight {
     }
 }
 
+extension Sequence where Element == ProviderID {
+    /// Vendors A to Z by name, ignoring case (so xAI sits under X), then custom and manual connections, which
+    /// aren't vendors.
+    var alphabetized: [ProviderID] {
+        sorted { lhs, rhs in
+            let lhsLast = lhs == .custom || lhs == .manual, rhsLast = rhs == .custom || rhs == .manual
+            if lhsLast != rhsLast { return rhsLast }
+            if lhsLast { return lhs < rhs }
+            return lhs.info.name.localizedStandardCompare(rhs.info.name) == .orderedAscending
+        }
+    }
+}
+
 extension ProviderID {
     /// The asset catalog name of the provider's official mark. `docs/third-party-marks.md` gives each source.
     /// Nil for custom and manual connections, which aren't a vendor and draw a symbol instead, and for vendors

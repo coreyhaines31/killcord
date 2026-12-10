@@ -73,8 +73,8 @@ struct ProvidersSidebar: View {
     }
 
     private var groups: [SidebarGroup<ProviderSidebarItem>] {
-        let connected = model.connected
-        let available = ProviderID.allCases.filter { !connected.contains($0) }
+        let connected = model.connected.alphabetized
+        let available = ProviderID.allCases.filter { !connected.contains($0) }.alphabetized
         let accounts = connected.map { provider -> SidebarGroup<ProviderSidebarItem> in
             var items = model.connections(for: provider).map { ProviderSidebarItem.connection($0.id) }
             if selection == .new(provider) { items.append(.new(provider)) }
