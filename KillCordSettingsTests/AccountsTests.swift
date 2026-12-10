@@ -63,8 +63,11 @@ final class AccountsTests: XCTestCase {
         }
         var distinct: [ProviderSidebarItem] = []
         for item in recorder.seen where distinct.last != item { distinct.append(item) }
-        // Every account, top to bottom, then the providers that aren't connected (as many as fit).
-        XCTAssertEqual(Array(distinct.prefix(model.connections.count)), model.connections.map { .connection($0.id) })
+        // Every account, providers A to Z, then the providers that aren't connected (as many as fit).
+        let expected = model.connected.alphabetized.flatMap {
+            model.connections(for: $0).map { ProviderSidebarItem.connection($0.id) }
+        }
+        XCTAssertEqual(Array(distinct.prefix(model.connections.count)), expected)
         XCTAssertTrue(distinct.dropFirst(model.connections.count).allSatisfy {
             if case .new = $0 { return true }
             return false

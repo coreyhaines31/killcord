@@ -36,7 +36,7 @@ struct CapsAuditView: View {
     /// Providers with at least one native cap Kill Cord knows about. Manual entries join when one is named after
     /// a preset with caps.
     static func providers(_ model: SpendModel) -> [ProviderID] {
-        ProviderID.allCases.filter { !model.capControls(for: $0).isEmpty }
+        ProviderID.allCases.filter { !model.capControls(for: $0).isEmpty }.alphabetized
     }
 
     static func light(_ progress: CapAuditState.Progress) -> SignalLight {

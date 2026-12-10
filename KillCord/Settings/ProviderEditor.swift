@@ -223,7 +223,7 @@ struct ProviderEditor: View {
         } else if phase == .idle, !replacing {
             Text(isAddingAnother
                 ? "Use a key from the other \(info.name) account. Kill Cord checks it with \(info.name) before saving it."
-                : "Kill Cord checks the key with \(info.name) before saving it. Today's spend shows up here next.")
+                : "Kill Cord checks the key with \(info.name) before saving it. \(firstReadingLine)")
                 .font(.caption).foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -301,21 +301,16 @@ extension ProviderEditor {
             }
             problem
             if provider != .manual { // Nothing to check.
-                HStack(spacing: 8) {
-                    Button {
-                        if let connectionID { model.refresh(connectionID) }
-                    } label: {
-                        Label("Refresh", systemImage: "arrow.clockwise")
+                // Side by side when both labels fit, stacked when a long console name doesn't.
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 8) {
+                        refreshButton
+                        Spacer()
+                        compareButton
                     }
-                    .disabled(connectionID.map(model.inFlight.contains) ?? true || model.isDemo)
-                    .help(model.isDemo ? "Sample data doesn't refresh" : "Check \(info.name) now")
-                    Spacer()
-                    if provider != .custom {
-                        Button {
-                            NSWorkspace.shared.open(info.consoleURL)
-                        } label: {
-                            Label("Compare in \(info.consoleName)", systemImage: "arrow.up.forward.app")
-                        }
+                    VStack(alignment: .leading, spacing: 8) {
+                        refreshButton
+                        compareButton
                     }
                 }
             }

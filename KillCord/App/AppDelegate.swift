@@ -15,6 +15,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         PanelFont.register()
         Preferences.registerDefaults()
+        installEditMenu()
         #if !DEBUG
         applyLaunchAtLoginDefault()
         #endif
@@ -81,6 +82,30 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let model = TeamsModel(session: session)
         model.resume()
         return model
+    }
+
+    /// A menu bar app shows no menu bar, but its text fields still find Cut, Copy, Paste, Select All and Undo
+    /// through the main menu's key equivalents. Without one, Command-V does nothing in a field.
+    private func installEditMenu() {
+        let edit = NSMenu(title: "Edit")
+        edit.addItem(withTitle: "Undo", action: Selector(("undo:")), keyEquivalent: "z")
+        let redo = edit.addItem(withTitle: "Redo", action: Selector(("redo:")), keyEquivalent: "z")
+        redo.keyEquivalentModifierMask = [.command, .shift]
+        edit.addItem(.separator())
+        edit.addItem(withTitle: "Cut", action: #selector(NSText.cut(_:)), keyEquivalent: "x")
+        edit.addItem(withTitle: "Copy", action: #selector(NSText.copy(_:)), keyEquivalent: "c")
+        edit.addItem(withTitle: "Paste", action: #selector(NSText.paste(_:)), keyEquivalent: "v")
+        edit.addItem(withTitle: "Select All", action: #selector(NSText.selectAll(_:)), keyEquivalent: "a")
+        let app = NSMenu(title: "Kill Cord")
+        app.addItem(withTitle: "Close Window", action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w")
+        app.addItem(withTitle: "Quit Kill Cord", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        let main = NSMenu()
+        for menu in [app, edit] {
+            let item = NSMenuItem(title: menu.title, action: nil, keyEquivalent: "")
+            item.submenu = menu
+            main.addItem(item)
+        }
+        NSApp.mainMenu = main
     }
 
     private func makeModel() -> SpendModel {

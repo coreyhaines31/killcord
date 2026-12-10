@@ -1,3 +1,4 @@
+import AppKit
 import KillCordCore
 import SwiftUI
 
@@ -20,6 +21,18 @@ extension ProviderEditor {
         guard provider == .custom else { return provider.info.name }
         let name = typed?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         return name.isEmpty ? "the address above" : name
+    }
+
+    /// What the first check shows, so a balance-only service isn't promised spend.
+    var firstReadingLine: String {
+        let capability = provider.info.capability
+        if capability.showsBalance {
+            return capability.showsMoney ? "The balance and spend show up here next." : "The balance shows up here next."
+        }
+        if capability.countsToday { return "Today's spend shows up here next." }
+        if capability.countsMonth { return "This month's spend shows up here next." }
+        if capability == .usageUnitsOnly { return "Usage shows up here next." }
+        return ""
     }
 
     func connectTitle(replacing: Bool) -> String {
@@ -49,5 +62,27 @@ extension ProviderEditor {
             + "can't verify these numbers, so compare them with the service's own dashboard."
         if config.checksCostMoney { note += " Each check costs money on this service." }
         return note
+    }
+
+    var refreshButton: some View {
+        Button {
+            if let connectionID { model.refresh(connectionID) }
+        } label: {
+            Label("Refresh", systemImage: "arrow.clockwise")
+        }
+        .fixedSize()
+        .disabled(connectionID.map(model.inFlight.contains) ?? true || model.isDemo)
+        .help(model.isDemo ? "Sample data doesn't refresh" : "Check \(provider.info.name) now")
+    }
+
+    @ViewBuilder var compareButton: some View {
+        if provider != .custom {
+            Button {
+                NSWorkspace.shared.open(provider.info.consoleURL)
+            } label: {
+                Label("Compare in \(provider.info.consoleName)", systemImage: "arrow.up.forward.app")
+            }
+            .fixedSize()
+        }
     }
 }
