@@ -32,6 +32,15 @@ import Testing
         #expect(http.requests.isEmpty)
     }
 
+    @Test func aTeamIDCopiedWithSpacesOrLookAlikeDashesIsAccepted() async throws {
+        let http = MockHTTPClient { _ in HTTPResponse(status: 200, json: #"{"total":{"val":"-1"}}"#) }
+        let typed = " 65c1e471\u{2013}205f\u{2011}4566-9c5a\u{2212}07198bcdf4ce\n"
+        let credentials = ProviderCredentials(provider: .xai, values: ["managementKey": FakeKeys.xai, "teamID": typed])
+        _ = try await XAIProvider(http: http).fetchSpend(credentials, now: testNow)
+        #expect(http.requests.first?.url.absoluteString
+            == "https://management-api.x.ai/v1/billing/teams/65c1e471-205f-4566-9c5a-07198bcdf4ce/prepaid/balance")
+    }
+
     @Test func aMissingTotalIsAnUnexpectedResponse() async {
         let http = MockHTTPClient { _ in HTTPResponse(status: 200, json: #"{"changes":[]}"#) }
         await #expect(throws: SpendError.unexpectedResponse) {
