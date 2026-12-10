@@ -35,7 +35,11 @@ public struct XAIProvider: SpendProvider {
 
     public func fetchSpend(_ credentials: ProviderCredentials, now: Date) async throws -> SpendSnapshot {
         let key = try credentials.require("managementKey")
-        let team = try credentials.require("teamID")
+        // The Console shows a UUID with hyphens. A copy can bring spaces or a line break along, and some fonts or
+        // text substitutions turn a hyphen into a dash that looks the same, so accept those as typed.
+        let team = String(try credentials.require("teamID")
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+            .map { "\u{2010}\u{2011}\u{2012}\u{2013}\u{2014}\u{2212}\u{FE63}\u{FF0D}".contains($0) ? "-" : $0 })
         // The ID goes into the path, so only the characters an ID can have.
         guard team.range(of: #"^[A-Za-z0-9-]{1,64}$"#, options: .regularExpression) != nil else {
             throw SpendError.requiresSetup("the team ID doesn't look right. Copy it from Settings › Team.")
