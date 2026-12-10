@@ -48,7 +48,7 @@ app = {
     'applicationCategory': 'DeveloperApplication',
     'operatingSystem': 'macOS 14 or later',
     'license': 'https://fsl.software/FSL-1.1-MIT.template.md',
-    'downloadUrl': 'https://github.com/coreyhaines31/killcord/releases/latest',
+    'downloadUrl': download_url,
     'image': site + 'og.png',
     'offers': {'@type': 'Offer', 'price': '0', 'priceCurrency': 'USD'},
 }
