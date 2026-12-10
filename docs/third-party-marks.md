@@ -62,6 +62,7 @@ Checked 2026-11-17 (the six balance services added the same day).
 | Mistral | `mistral-favicon.svg`: Mistral's `favicon.svg`, unmodified apart from the file name (the pixel M in five colour steps, drawn in one colour). The 2026 brand kit's zip refuses scripted downloads, so check it in a browser in case the mark changed | https://mistral.ai/favicon.svg, brand page https://mistral.ai/brand | "Partners and collaborators are welcome to use our brand… Please use them responsibly." "Do not recolor." Checked 2026-11-24. | No, but one-colour rendering differs from its colours |
 | Hugging Face | `hf-logo-monochrome.svg`, unmodified | https://huggingface.co/brand | https://huggingface.co/terms-of-service: "You may not alter, reproduce, republish… unless we expressly give you a written permission." Checked 2026-11-24. | Yes |
 | Magister | `magister-logo-black.svg`, unmodified (one colour, with two opacity steps the template keeps) | https://magistermarketing.com/ | https://magistermarketing.com/terms: the terms "do not grant you any rights to our trademarks, logos". Checked 2026-11-24. | Yes, in effect |
+| Cursor | `CUBE_2D_LIGHT.svg`, unmodified (the 2D cube, one colour) | `cursor-brand-assets.zip` on https://cursor.com/brand, which offers the cube "separately" from the lockups | https://cursor.com/brand: "Resources to represent Cursor consistently and accurately." It states no permission rule. Checked 2026-12-10. | Unknown: no published terms |
 
 ## Manual presets
 
