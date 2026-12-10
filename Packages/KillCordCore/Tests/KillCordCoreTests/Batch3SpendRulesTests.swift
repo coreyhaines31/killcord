@@ -17,7 +17,8 @@ import Testing
         .resend,
         .postmark,
         .mistral,
-        .huggingface
+        .huggingface,
+        .cursor
     ]
     static let hosts: [ProviderID: Set<String>] = [
         .llamacloud: ["api.cloud.llamaindex.ai", "api.cloud.eu.llamaindex.ai"],
@@ -30,7 +31,8 @@ import Testing
         .resend: ["api.resend.com"],
         .postmark: ["api.postmarkapp.com"],
         .mistral: ["api.mistral.ai"],
-        .huggingface: ["huggingface.co"]
+        .huggingface: ["huggingface.co"],
+        .cursor: ["api.cursor.com"]
     ]
     static let keyPowers: [ProviderID: KeyPower] = [
         .llamacloud: .canManage,
@@ -39,7 +41,8 @@ import Testing
         .retell: .readOnlyIfChosen,
         .resend: .canManage,
         .mistral: .canManage,
-        .huggingface: .readOnlyIfChosen
+        .huggingface: .readOnlyIfChosen,
+        .cursor: .readOnlyIfChosen
     ]
 
     @Test(arguments: providers)

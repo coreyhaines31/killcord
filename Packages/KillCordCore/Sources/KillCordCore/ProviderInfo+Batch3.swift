@@ -280,6 +280,21 @@ extension ProviderInfo {
                 + "by requests still running."),
             billingTimeZone: utc, minimumRefreshInterval: 15 * 60,
             consoleURL: url("https://magistermarketing.com/developers/billing")
+        ),
+        ProviderInfo(
+            id: .cursor, name: "Cursor", capability: .dollars,
+            fields: [apiKeyField("crsr_…", help: "A Team API key with only the read:* scope.")],
+            keyKind: "Team API key with read:* scope",
+            keyURL: url("https://cursor.com/dashboard"),
+            keyPowerWarning: "Cursor's Team API keys carry scopes. A key with only read:* can read the team's "
+                + "billing items, and Cursor refuses it for anything that changes the team. An admin:* key can also "
+                + "change members, spend limits and settings, so don't use one. Team admins create keys, and the "
+                + "Admin API is only for Enterprise teams.",
+            lag: ProviderLag(typical: 3600, note: "Cursor doesn't say how soon billing items appear. Its usage data "
+                + "is aggregated hourly, so Kill Cord checks once an hour. \"This month\" is the calendar month in "
+                + "UTC, not your Cursor billing cycle."),
+            billingTimeZone: utc, minimumRefreshInterval: 60 * 60,
+            consoleURL: url("https://cursor.com/dashboard/spending")
         )
     ]
 }

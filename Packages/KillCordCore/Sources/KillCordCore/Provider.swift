@@ -48,6 +48,7 @@ public enum ProviderID: String, CaseIterable, Codable, Sendable, Comparable, Ide
     case mistral
     case huggingface
     case magister
+    case cursor
     case runpod
     case deepinfra
     case xapi

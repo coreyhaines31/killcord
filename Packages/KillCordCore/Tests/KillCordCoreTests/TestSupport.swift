@@ -109,8 +109,10 @@ enum FakeKeys {
     static let mistral = "mistral-admin-TEST-secret-0043"
     static let huggingface = "hf_TEST-huggingface-secret-0044"
     static let magister = "mm_live_TEST-magister-secret-0045"
+    static let cursor = "crsr_TEST-cursor-secret-0046"
     static let batch3 = [stability, moonshot, exa, scrapingbee, scrapfly, kie, bland, llamacloud, cartesia, together,
-                         fireworks, vapi, retell, browserbase, resend, postmark, mistral, huggingface, magister]
+                         fireworks, vapi, retell, browserbase, resend, postmark, mistral, huggingface, magister,
+                         cursor]
 
     static var googleJSON: String {
         let object: [String: String] = [
@@ -192,6 +194,7 @@ enum FakeKeys {
         case .mistral: ["apiKey": mistral]
         case .huggingface: ["apiKey": huggingface, "organization": "kc-test-org"]
         case .magister: ["apiKey": magister]
+        case .cursor: ["apiKey": cursor]
         case .custom: ["serviceName": "Example", "url": "https://api.example.com/v1/balance", "key": custom,
                        "remainingPath": "data.balance"]
         // Values long enough not to turn up by chance inside an id or a date.
