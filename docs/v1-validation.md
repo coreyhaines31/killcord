@@ -30,10 +30,17 @@ Screenshots use labeled sample data, not connected billing accounts:
 - Sparkle key generated in the login Keychain under `killcord`; only the public key is committed. Demo mode does not start update checks.
 - macOS CI runs on every push and pull request now that the repo is public. Linux is pinned to Ubuntu 24.04 after an existing run failed before tests because setup-swift v2 rejected Ubuntu 26.04.
 
-## Not yet verified or released
+## Released (as of December 10, 2026)
 
-- No real provider calls or Google export provisioning. No actual notification delivery, sleep/wake, or credential-replacement UI smoke test. Keychain and signer tests verify their components, not complete account workflows.
-- No Intel runtime test. No signing, notarization, Gatekeeper install, Sparkle update round trip, public downloads, or Homebrew publication.
-- Repo stays private; its current GitHub release feed is not publicly accessible. No domain was bought. No branch was merged.
+- The repo is public. Ten GitHub releases are out, v0.1.0 through v0.4.2 (latest, November 25, 2026). Each carries a versioned DMG, an unversioned `KillCord.dmg`, and `appcast.xml`.
+- `releases/latest/download/KillCord.dmg` serves the 0.4.2 DMG, and `releases/latest/download/appcast.xml` serves an EdDSA-signed 0.4.2 entry.
+- The Homebrew cask in [coreyhaines31/homebrew-tap](https://github.com/coreyhaines31/homebrew-tap) is at 0.4.2.
+- The site is live at https://killcord.app, deployed from `main`. Distribution ([#3](https://github.com/coreyhaines31/killcord/issues/3)) is closed.
 
-Assigned follow-ups: [real-provider and lifecycle QA #2](https://github.com/coreyhaines31/killcord/issues/2), [domain and distribution #3](https://github.com/coreyhaines31/killcord/issues/3), [Google setup #4](https://github.com/coreyhaines31/killcord/issues/4).
+## Not yet verified
+
+- No real provider calls or Google export provisioning. No actual notification delivery, sleep/wake, or credential-replacement UI smoke test. Keychain and signer tests verify their components, not complete account workflows. The 0.4.0 providers have never been called with a real key.
+- No Intel runtime test.
+- No recorded evidence here of notarization, a Gatekeeper install on a second Mac, or a Sparkle update round trip between releases.
+
+Assigned follow-ups: [real-provider and lifecycle QA #2](https://github.com/coreyhaines31/killcord/issues/2), [0.4.0 providers with real keys #212](https://github.com/coreyhaines31/killcord/issues/212), [Google setup #4](https://github.com/coreyhaines31/killcord/issues/4).
