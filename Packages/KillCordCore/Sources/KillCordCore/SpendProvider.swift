@@ -200,6 +200,7 @@ public enum SpendProviders {
         case .mistral: MistralProvider(http: http)
         case .huggingface: HuggingFaceProvider(http: http)
         case .magister: MagisterProvider(http: http)
+        case .cursor: CursorProvider(http: http)
         case .custom: CustomProvider(http: http)
         case .manual: ManualProvider()
         }

@@ -132,6 +132,8 @@ extension ProviderID {
         case .huggingface: .readOnlyIfChosen
         // Magister documents read-only API keys: they read the balance and can never spend credits.
         case .magister: .readOnly
+        // A Cursor Team API key can be created with only the read:* scope; an admin:* key can also change the team.
+        case .cursor: .readOnlyIfChosen
         // Unknown: Kill Cord can't know what another service's key can do, so it assumes the worst.
         case .custom: .canManage
         }

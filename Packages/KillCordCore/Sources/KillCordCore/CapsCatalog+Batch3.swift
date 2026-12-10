@@ -294,6 +294,20 @@ extension CapsCatalog {
             docURL: url("https://magistermarketing.com/docs/api/credits-and-billing"),
             steps: ["Open API billing in Magister.", "Set the low-balance alert threshold."],
             caveat: "It only notifies. Nothing stops."
+        ),
+        // Cursor. https://cursor.com/help/account-and-billing/spend-limits
+        CapControl(
+            id: "cursor.spend-limit", provider: .cursor, name: "Team spend limit",
+            summary: "When a member reaches the limit, their paid usage stops until the limit is raised or the next "
+                + "period starts. Other members keep working.",
+            enforcement: .hardStop, verification: .selfReported,
+            consoleURL: url("https://cursor.com/dashboard/spending"),
+            docURL: url("https://cursor.com/help/account-and-billing/spend-limits"),
+            steps: ["Open the Spending tab in the Cursor dashboard.",
+                    "Set a team spend limit. Enterprise teams can also set member and group limits.",
+                    "Under Permissions, turn on Only Admins Can Edit Usage Settings, then mark this done."],
+            caveat: "Cursor says enforcement isn't instant, so usage can briefly go over. On The X Subscription, "
+                + "the same control is the monthly additional usage limit in billing settings."
         )
     ]
 }
