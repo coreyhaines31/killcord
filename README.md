@@ -206,7 +206,7 @@ Each provider's day and month follow its own billing clock: UTC for most, US Pac
 
 ## Caps audit
 
-Open **Settings › Caps Audit** (or the caps row in the panel). For each provider you'll see its native controls:
+Open **Settings › Spending caps** (or the caps row in the panel). For each provider you'll see its native controls:
 
 - **Anthropic:** organization spend limit and per-workspace spend limits (hard stops).
 - **Google Cloud and Gemini:** spend cap budgets that pause the Gemini API, Vertex AI, or Cloud Run; the AI Studio project spend cap; and budget alerts (alert only).

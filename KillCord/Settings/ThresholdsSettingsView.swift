@@ -55,7 +55,7 @@ struct ThresholdsSettingsView: View {
                 .font(.callout).foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
             Label("Kill Cord can't check while your Mac sleeps. For a hard stop, use each provider's own caps "
-                + "in Caps Audit.", systemImage: "moon.zzz")
+                + "in Spending caps.", systemImage: "moon.zzz")
                 .font(.caption).foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, 2)

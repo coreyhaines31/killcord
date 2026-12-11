@@ -7,7 +7,7 @@ enum SettingsTab: String, CaseIterable {
     case general = "General"
     case providers = "Providers"
     case thresholds = "Alerts"
-    case caps = "Caps Audit"
+    case caps = "Spending caps"
     /// Kill Cord Teams, only when the `teamsEnabled` flag is on (off by default, no switch in the app).
     case teams = "Teams (preview)"
 
