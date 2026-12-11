@@ -19,9 +19,8 @@ struct PanelView: View {
         TimelineView(.periodic(from: .now, by: 30)) { context in
             let summary = model.summary(now: context.date)
             Panel(accent: theme.stop, fillsHeight: true) {
-                Fascia(nameplate: "Kill Cord", timestamp: status,
-                       detail: model.isDemo ? "Sample data" : "While your Mac is awake",
-                       label: "API spend monitor", isLit: model.isOnline && !model.isAsleep) {
+                Fascia(nameplate: "Kill Cord", timestamp: model.isDemo ? "Sample data" : status,
+                       isLit: model.isOnline && !model.isAsleep) {
                     if !model.connected.isEmpty {
                         TotalsView(summary: summary, hasBalances: model.hasBalances,
                                    hasManualPlans: !model.connections(for: .manual).isEmpty)
@@ -124,17 +123,34 @@ struct TotalsView: View {
     let summary: SpendSummary
     var hasBalances = false
     var hasManualPlans = false
+    @State private var showsDetails = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            HStack(alignment: .firstTextBaseline, spacing: 18) {
+            HStack(alignment: .top, spacing: 12) {
                 total(.today)
                 total(.month)
-                Spacer()
             }
-            ForEach(notes, id: \.self) { note in
-                Text(note).font(.system(size: 11)).foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
+            HStack {
+                if summary.hasEstimates {
+                    Text("Includes estimates").font(.system(size: 11)).foregroundStyle(.secondary)
+                }
+                Spacer()
+                Button("About these totals", systemImage: "info.circle") { showsDetails.toggle() }
+                    .font(.system(size: 11))
+                    .buttonStyle(.plain)
+                    .foregroundStyle(.secondary)
+                    .popover(isPresented: $showsDetails) {
+                        VStack(alignment: .leading, spacing: 10) {
+                            Text("About these totals").font(.headline)
+                            ForEach(notes, id: \.self) { note in
+                                Text(note).fixedSize(horizontal: false, vertical: true)
+                            }
+                        }
+                        .font(.callout)
+                        .padding(16)
+                        .frame(width: 290)
+                    }
             }
         }
     }
@@ -142,6 +158,7 @@ struct TotalsView: View {
     private func total(_ period: SpendText.MenuBarPeriod) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             ReadingTile(period.title, value: SpendText.total(summary, period: period))
+                .minimumScaleFactor(0.75)
             if let coverage = SpendText.coverage(summary, period: period) {
                 Text(coverage).font(.system(size: 11)).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -153,7 +170,7 @@ struct TotalsView: View {
     private var notes: [String] {
         var notes: [String] = []
         if !summary.stale.isEmpty {
-            notes.append("* Includes numbers that aren't live: " + names(summary.stale) + ".")
+            notes.append("Includes numbers that aren't live: " + names(summary.stale) + ".")
         }
         if !summary.missingToday.isEmpty {
             notes.append("Today leaves out " + names(summary.missingToday) + " (not reported yet or not read).")
@@ -164,6 +181,7 @@ struct TotalsView: View {
         if summary.hasEstimates { notes.append("Includes estimates.") }
         if hasBalances { notes.append("Balances are what's left, not spend, so they're not in these totals.") }
         if hasManualPlans { notes.append("Plans you entered by hand aren't live and aren't in these totals.") }
+        notes.append("Checks run only while your Mac is awake and Kill Cord is running.")
         notes.append("Each provider's day and month follow its own billing clock.")
         return notes
     }
