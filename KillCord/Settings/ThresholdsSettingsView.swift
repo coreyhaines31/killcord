@@ -8,6 +8,7 @@ struct ThresholdsSettingsView: View {
     let model: SpendModel
     let alerts: Alerts
     @State private var thresholds = Preferences.thresholds
+    @State private var showsOverrides = false
 
     var body: some View {
         VStack(spacing: 0) {
@@ -18,7 +19,7 @@ struct ThresholdsSettingsView: View {
                     columnTitles
                     row(title: "All providers", subtitle: totalSubtitle, mark: nil, limits: $thresholds.total)
                 } header: {
-                    Text("Total")
+                    Text("Overall spend")
                 } footer: {
                     Text("Adds up every provider that reports dollars, in USD. The menu bar number turns orange once "
                         + "it passes the total for the period it shows.")
@@ -31,8 +32,14 @@ struct ThresholdsSettingsView: View {
                             .foregroundStyle(.secondary)
                     }
                 }
-                ForEach(money) { provider in
-                    providerSection(provider)
+                if !money.isEmpty {
+                    Section {
+                        DisclosureGroup("Provider and account alerts", isExpanded: $showsOverrides) {
+                            ForEach(money) { provider in providerSection(provider) }
+                        }
+                    } footer: {
+                        Text("Optional alerts for individual services, in addition to your overall alerts.")
+                    }
                 }
                 lowBalanceSection
             }
@@ -40,7 +47,12 @@ struct ThresholdsSettingsView: View {
         }
         .frame(height: 560)
         // The tab stays alive while Settings is open; removing an account drops its limits from Preferences.
-        .onAppear { thresholds = Preferences.thresholds }
+        .onAppear {
+            thresholds = Preferences.thresholds
+            showsOverrides = !thresholds.providerTotals.isEmpty || thresholds.perConnection.values.contains {
+                $0.daily != nil || $0.monthly != nil
+            }
+        }
         .onChange(of: thresholds) { _, value in
             Preferences.thresholds = value
             if !value.isEmpty { alerts.requestPermission() }
@@ -50,8 +62,7 @@ struct ThresholdsSettingsView: View {
     private var header: some View {
         VStack(alignment: .leading, spacing: 4) {
             Text("Spend alerts").font(PanelFont.condensed(22, .semibold)).accessibilityAddTraits(.isHeader)
-            Text("Get a notification when spend passes an amount. Each alert fires once a day or month, at the "
-                + "first check past it. Leave a box empty for no alert.")
+            Text("Choose when to be notified. Press Return or leave a field to save. Empty fields turn an alert off.")
                 .font(.callout).foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
             Label("Kill Cord can't check while your Mac sleeps. For a hard stop, use each provider's own caps "
@@ -101,7 +112,9 @@ struct ThresholdsSettingsView: View {
     private func providerSection(_ provider: ProviderID) -> some View {
         let records = model.connections(for: provider)
         let showsTotal = records.count > 1 || !(thresholds.providerTotals[provider]?.isEmpty ?? true)
-        return Section {
+        return VStack(alignment: .leading, spacing: 10) {
+            Text(records.count > 1 ? "\(provider.info.name) accounts" : provider.info.name)
+                .font(.callout.weight(.semibold))
             columnTitles
             if showsTotal {
                 row(title: "All \(provider.info.name) accounts", subtitle: providerToday(provider), mark: provider,
@@ -118,9 +131,8 @@ struct ThresholdsSettingsView: View {
                     ))
                     .padding(.leading, showsTotal ? 26 : 0)
             }
-        } header: {
-            Text(records.count > 1 ? "\(provider.info.name) accounts" : provider.info.name)
         }
+        .padding(.vertical, 10)
     }
 
     /// One alert per connection with a balance, in that balance's own unit. Fires once each time it drops
@@ -197,23 +209,35 @@ struct AmountField: View {
     /// Dollars unless a balance is in credits or other units.
     var unit: Balance.Unit = .money(.usd)
     @Binding var value: Decimal?
-    @State private var text = ""
-    @State private var invalid = false
+    @State private var draft = AlertAmountDraft(value: nil)
+    @FocusState private var isFocused: Bool
 
     var body: some View {
         HStack(spacing: 3) {
             if unit == .money(.usd) {
                 Text("$").foregroundStyle(.secondary).accessibilityHidden(true)
             }
-            TextField(label, text: $text, prompt: Text("None"))
-                .textFieldStyle(.roundedBorder)
-                .labelsHidden()
-                .multilineTextAlignment(.trailing)
-                .foregroundStyle(invalid ? Color.red : Color.primary)
-                .overlay(RoundedRectangle(cornerRadius: 5).strokeBorder(invalid ? Color.red : .clear))
-                .onSubmit(commit)
-                .onChange(of: text) { _, _ in commit() }
-                .accessibilityLabel("\(label) alert, in \(unitWord)")
+            VStack(alignment: .trailing, spacing: 3) {
+                TextField(label, text: Binding(get: { draft.text }, set: { draft.edit($0) }), prompt: Text("Off"))
+                    .textFieldStyle(.roundedBorder)
+                    .labelsHidden()
+                    .multilineTextAlignment(.trailing)
+                    .foregroundStyle(draft.invalid ? Color.red : Color.primary)
+                    .overlay(RoundedRectangle(cornerRadius: 5).strokeBorder(draft.invalid ? Color.red : .clear))
+                    .focused($isFocused)
+                    .onSubmit(commit)
+                    .onChange(of: isFocused) { _, focused in if !focused { commit() } }
+                    .accessibilityLabel("\(label) alert, in \(unitWord)")
+                if draft.invalid {
+                    Text("Enter an amount above 0. Saved: " + savedLabel)
+                        .font(.caption)
+                        .foregroundStyle(.red)
+                        .fixedSize(horizontal: false, vertical: true)
+                } else if draft.didSave {
+                    Text("Saved").font(.caption).foregroundStyle(.secondary)
+                }
+            }
+            .font(.callout)
             if case .units(let name) = unit {
                 Text(name).font(.caption).foregroundStyle(.secondary).lineLimit(1).accessibilityHidden(true)
             } else if case .money(let currency) = unit, currency != .usd {
@@ -221,10 +245,15 @@ struct AmountField: View {
             }
         }
         .frame(width: unit == .money(.usd) ? Self.width : Self.width + 56)
-        .help(invalid ? "Enter an amount like 25 or 12.50" : "Leave empty for no alert")
-        .onAppear {
-            text = value.map { NSDecimalNumber(decimal: $0).stringValue } ?? ""
+        .help("Press Return or leave the field to save. Leave empty to turn this alert off.")
+        .onAppear { draft = AlertAmountDraft(value: value) }
+        .onChange(of: value) { _, updated in
+            if !isFocused, updated != draft.saved { draft = AlertAmountDraft(value: updated) }
         }
+    }
+
+    private var savedLabel: String {
+        draft.saved.map { BalanceText.amount($0, unit) } ?? "Off"
     }
 
     private var unitWord: String {
@@ -235,15 +264,6 @@ struct AmountField: View {
     }
 
     private func commit() {
-        let trimmed = text.trimmingCharacters(in: .whitespaces).replacingOccurrences(of: ",", with: "")
-        if trimmed.isEmpty {
-            invalid = false
-            value = nil
-        } else if let amount = Money.decimal(trimmed), amount > 0 {
-            invalid = false
-            value = amount
-        } else {
-            invalid = true
-        }
+        if draft.commit() { value = draft.saved }
     }
 }
