@@ -52,9 +52,8 @@ final class StatusItemController {
 
     private func toolTip(_ summary: SpendSummary, period: SpendText.MenuBarPeriod) -> String {
         guard !summary.rows.isEmpty else { return "\(Brand.name): connect a provider to see spend" }
-        let totals = period == .today ? summary.today : summary.month
-        var text = "\(Brand.name): \(MoneyText.string(totals)) \(period == .today ? "today" : "this month")"
-        if !summary.stale.isEmpty { text += ". * Some numbers aren't live." }
+        var text = "\(Brand.name): \(SpendText.total(summary, period: period)) \(period.title.lowercased())"
+        if let coverage = SpendText.coverage(summary, period: period) { text += ". " + coverage }
         if model.isDemo { text += " (sample data)" }
         return text
     }

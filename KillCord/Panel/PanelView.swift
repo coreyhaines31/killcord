@@ -126,8 +126,8 @@ struct TotalsView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(alignment: .firstTextBaseline, spacing: 18) {
-                total("Today", summary.today)
-                total("This month", summary.month)
+                total(.today)
+                total(.month)
                 Spacer()
             }
             ForEach(notes, id: \.self) { note in
@@ -137,9 +137,15 @@ struct TotalsView: View {
         }
     }
 
-    private func total(_ label: String, _ totals: MoneyTotals) -> some View {
-        ReadingTile(label, value: MoneyText.string(totals) + (summary.stale.isEmpty ? "" : "*"))
-            .fixedSize(horizontal: false, vertical: true)
+    private func total(_ period: SpendText.MenuBarPeriod) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            ReadingTile(period.title, value: SpendText.total(summary, period: period))
+            if let coverage = SpendText.coverage(summary, period: period) {
+                Text(coverage).font(.system(size: 11)).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private var notes: [String] {
@@ -149,6 +155,9 @@ struct TotalsView: View {
         }
         if !summary.missingToday.isEmpty {
             notes.append("Today leaves out " + names(summary.missingToday) + " (not reported yet or not read).")
+        }
+        if !summary.missingMonth.isEmpty {
+            notes.append("This month leaves out " + names(summary.missingMonth) + " (not reported yet or not read).")
         }
         if summary.hasEstimates { notes.append("Includes estimates.") }
         if hasBalances { notes.append("Balances are what's left, not spend, so they're not in these totals.") }

@@ -101,6 +101,21 @@ public struct SpendSummary: Equatable, Sendable {
         }
     }
 
+    public func totals(for period: SpendText.MenuBarPeriod) -> MoneyTotals {
+        period == .today ? today : month
+    }
+
+    public func missing(for period: SpendText.MenuBarPeriod) -> [UUID] {
+        period == .today ? missingToday : missingMonth
+    }
+
+    public func stale(for period: SpendText.MenuBarPeriod) -> [UUID] {
+        rows.filter { row in
+            let value = period == .today ? row.today : row.month
+            return value != nil && !row.freshness.isLive
+        }.map(\.connectionID)
+    }
+
     /// True when every money connection is in the totals with a live reading.
     public var isComplete: Bool {
         missingToday.isEmpty && missingMonth.isEmpty && stale.isEmpty
