@@ -38,16 +38,18 @@ struct ProvidersSettingsView: View {
 
     var body: some View {
         HStack(spacing: 0) {
-            VStack(spacing: 0) {
-                ProvidersSidebar(model: model, selection: Binding(get: { selection }, set: { navigation.provider = $0 }),
-                                 showsNewSelection: !startsWithoutSelection || navigation.provider != nil)
+            if !startsWithoutSelection || navigation.provider != nil {
+                VStack(spacing: 0) {
+                    ProvidersSidebar(model: model, selection: Binding(get: { selection }, set: { navigation.provider = $0 }),
+                                     showsNewSelection: !startsWithoutSelection || navigation.provider != nil)
+                    Divider()
+                    Button("Add provider…", systemImage: "plus") { showingPicker = true }
+                        .frame(maxWidth: .infinity)
+                        .padding(12)
+                }
+                .frame(width: 230)
                 Divider()
-                Button("Add provider…", systemImage: "plus") { showingPicker = true }
-                    .frame(maxWidth: .infinity)
-                    .padding(12)
             }
-            .frame(width: 230)
-            Divider()
             editor
                 .id(selection)
                 .frame(maxWidth: .infinity)

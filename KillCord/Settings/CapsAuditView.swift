@@ -199,9 +199,14 @@ struct CapRow: View {
                 Button("Read Docs") { NSWorkspace.shared.open(control.docURL) }
                 Spacer()
             }
-            HStack {
-                Spacer()
-                markButtons(status)
+            switch status {
+            case .verifiedOn, .enforced:
+                EmptyView()
+            default:
+                HStack {
+                    Spacer()
+                    markButtons(status)
+                }
             }
         } header: {
             // One line when it fits; otherwise the chips move under the name instead of squeezing it.
