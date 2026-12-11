@@ -5,6 +5,7 @@ struct ProviderPickerView: View {
     let model: SpendModel
     let select: (ProviderID) -> Void
     @State private var search = ""
+    @FocusState private var searchFocused: Bool
     @Environment(\.dismiss) private var dismiss
 
     private var providers: [ProviderID] {
@@ -25,6 +26,8 @@ struct ProviderPickerView: View {
                 .font(.callout).foregroundStyle(.secondary)
             TextField("Search providers", text: $search)
                 .textFieldStyle(.roundedBorder)
+                .focused($searchFocused)
+                .onSubmit { if let first = providers.first { select(first) } }
                 .accessibilityLabel("Search providers by name or tracking type")
             List(providers) { provider in
                 Button { select(provider) } label: {
@@ -57,5 +60,6 @@ struct ProviderPickerView: View {
         }
         .padding(20)
         .frame(width: 520, height: 520)
+        .onAppear { searchFocused = true }
     }
 }
