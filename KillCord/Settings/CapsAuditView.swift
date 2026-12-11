@@ -8,19 +8,22 @@ import SwiftUI
 /// changes a cap itself.
 struct CapsAuditView: View {
     let model: SpendModel
-    @State private var selection: ProviderID
+    @Bindable private var navigation: SettingsNavigation
+    private let initialSelection: ProviderID
+    private var selection: ProviderID { navigation.capProvider ?? initialSelection }
 
-    init(model: SpendModel, selection: ProviderID? = nil) {
+    init(model: SpendModel, selection: ProviderID? = nil, navigation: SettingsNavigation? = nil) {
         self.model = model
         // Open on the first provider with something to look at.
         let first = model.auditProviders.first { model.capProgress(for: $0).needsAttention > 0 }
-        _selection = State(initialValue: selection ?? first ?? .anthropic)
+        self.initialSelection = selection ?? first ?? .anthropic
+        self.navigation = navigation ?? SettingsNavigation()
     }
 
     var body: some View {
         HStack(spacing: 0) {
             SidebarPicker(groups: [.init(title: "Providers", items: Self.providers(model))],
-                          selection: $selection) { provider in
+                          selection: Binding(get: { selection }, set: { navigation.capProvider = $0 })) { provider in
                 CapsProviderRow(provider: provider, light: Self.light(model.capProgress(for: provider)),
                                 line: line(provider))
             }

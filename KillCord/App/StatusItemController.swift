@@ -13,7 +13,7 @@ final class StatusItemController {
     private let space = PanelSpace()
 
     init(model: SpendModel, openSettings: @escaping (SettingsTab?) -> Void,
-         checkForUpdates: @escaping () -> Void) {
+         checkForUpdates: @escaping () -> Void, openConnection: @escaping (UUID) -> Void) {
         self.model = model
         // New status items start at the far left on recent macOS, which is off-screen on a crowded menu bar.
         UserDefaults.standard.register(defaults: ["NSStatusItem Preferred Position \(Self.autosaveName)": 1])
@@ -26,7 +26,10 @@ final class StatusItemController {
         let panel = PanelView(model: model, space: space, openSettings: { [weak popover] tab in
             popover?.performClose(nil)
             openSettings(tab)
-        }, checkForUpdates: checkForUpdates)
+        }, checkForUpdates: checkForUpdates, openConnection: { [weak popover] id in
+            popover?.performClose(nil)
+            openConnection(id)
+        })
         let hosting = NSHostingController(rootView: panel)
         hosting.sizingOptions = .preferredContentSize
         self.hosting = hosting

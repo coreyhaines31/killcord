@@ -16,22 +16,26 @@ enum ProviderSidebarItem: Hashable {
 struct ProvidersSettingsView: View {
     let model: SpendModel
     var openTab: @MainActor (SettingsTab) -> Void = { _ in }
-    @State private var selection: ProviderSidebarItem
+    @Bindable private var navigation: SettingsNavigation
+    private let initialSelection: ProviderSidebarItem
+    private var selection: ProviderSidebarItem { navigation.provider ?? initialSelection }
     @State private var justConnected: UUID?
     private let editorStart: ProviderEditor.Start
 
     init(model: SpendModel, selection: ProviderSidebarItem? = nil, editorStart: ProviderEditor.Start = .init(),
+         navigation: SettingsNavigation? = nil,
          openTab: @escaping @MainActor (SettingsTab) -> Void = { _ in }) {
         self.model = model
         self.openTab = openTab
         self.editorStart = editorStart
         let first = model.connections.first.map { ProviderSidebarItem.connection($0.id) } ?? .new(.anthropic)
-        _selection = State(initialValue: selection ?? first)
+        self.initialSelection = selection ?? first
+        self.navigation = navigation ?? SettingsNavigation()
     }
 
     var body: some View {
         HStack(spacing: 0) {
-            ProvidersSidebar(model: model, selection: $selection)
+            ProvidersSidebar(model: model, selection: Binding(get: { selection }, set: { navigation.provider = $0 }))
                 .frame(width: 230)
             Divider()
             editor
@@ -47,19 +51,29 @@ struct ProvidersSettingsView: View {
         case .connection(let id):
             if let record = model.connection(id) {
                 ProviderEditor(provider: record.provider, connectionID: id, model: model, start: editorStart,
-                               justConnected: justConnected == id, select: select, openTab: openTab)
+                               justConnected: justConnected == id, select: select, openTab: navigate)
             } else {
-                ProviderEditor(provider: .anthropic, connectionID: nil, model: model, select: select, openTab: openTab)
+                ProviderEditor(provider: .anthropic, connectionID: nil, model: model, select: select, openTab: navigate)
             }
         case .new(let provider):
             ProviderEditor(provider: provider, connectionID: nil, model: model, start: editorStart, select: select,
-                           openTab: openTab)
+                           openTab: navigate)
         }
+    }
+
+    private func navigate(_ tab: SettingsTab) {
+        if tab == .caps {
+            switch selection {
+            case .connection(let id): navigation.capProvider = model.connection(id)?.provider
+            case .new(let provider): navigation.capProvider = provider
+            }
+        }
+        openTab(tab)
     }
 
     private func select(_ item: ProviderSidebarItem, connected: Bool) {
         if case .connection(let id) = item, connected { justConnected = id } else { justConnected = nil }
-        selection = item
+        navigation.provider = item
     }
 }
 

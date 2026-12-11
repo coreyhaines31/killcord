@@ -1,4 +1,5 @@
 import AppKit
+import Foundation
 import SwiftUI
 
 /// Standard macOS settings window: icon tabs in the toolbar, sized to each pane.
@@ -16,6 +17,7 @@ final class SettingsWindow {
     /// Nil unless the Teams flag is on; then the Teams tab appears.
     private let teams: TeamsModel?
     private var window: NSWindow?
+    private let navigation = SettingsNavigation()
 
     init(updater: Updater, model: SpendModel, alerts: Alerts, teams: TeamsModel? = nil) {
         self.updater = updater
@@ -44,6 +46,11 @@ final class SettingsWindow {
         }
     }
 
+    func show(connectionID: UUID) {
+        navigation.provider = .connection(connectionID)
+        show(tab: .providers)
+    }
+
     private func makeWindow() -> NSWindow {
         let tabs = SettingsTabController()
         tabs.tabStyle = .toolbar
@@ -52,12 +59,14 @@ final class SettingsWindow {
             case .general:
                 tabs.add(.general, view: GeneralSettingsView(updater: updater, model: model))
             case .providers:
-                tabs.add(.providers, view: ProvidersSettingsView(model: model) { [weak self] in self?.show(tab: $0) },
+                tabs.add(.providers, view: ProvidersSettingsView(model: model, navigation: navigation) { [weak self] in
+                    self?.show(tab: $0)
+                },
                          width: Self.sidebarPaneWidth)
             case .thresholds:
                 tabs.add(.thresholds, view: ThresholdsSettingsView(model: model, alerts: alerts))
             case .caps:
-                tabs.add(.caps, view: CapsAuditView(model: model), width: Self.sidebarPaneWidth)
+                tabs.add(.caps, view: CapsAuditView(model: model, navigation: navigation), width: Self.sidebarPaneWidth)
             case .teams:
                 if let teams { tabs.add(.teams, view: TeamsSettingsView(model: teams)) }
             }

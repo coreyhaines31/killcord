@@ -11,6 +11,7 @@ struct ProviderCard: View {
     let model: SpendModel
     let now: Date
     let openSettings: (SettingsTab?) -> Void
+    var openConnection: (UUID) -> Void = { _ in }
 
     @Environment(\.panelTheme) private var theme
 
@@ -24,7 +25,11 @@ struct ProviderCard: View {
             HStack(alignment: .center) {
                 HStack(spacing: 6) {
                     ProviderMark(provider: provider, size: 16, serviceName: name)
-                    Text(name).font(PanelFont.condensed(14, .semibold))
+                    Button { openConnection(connectionID) } label: {
+                        Text(name).font(PanelFont.condensed(14, .semibold))
+                    }
+                    .buttonStyle(.plain)
+                    .help("Open this account in Settings")
                     if provider.isBeta { BetaChip(compact: true) }
                 }
                 Spacer()
@@ -153,7 +158,7 @@ struct ProviderCard: View {
                 .fixedSize(horizontal: false, vertical: true)
             if provider.isBeta, !error.isTransient { BetaReportLine(fontSize: 11) }
             if !error.isTransient {
-                Button("Fix in Settings…") { openSettings(.providers) }
+                Button("Fix in Settings…") { openConnection(connectionID) }
                     .buttonStyle(.panelCompact)
             }
         }

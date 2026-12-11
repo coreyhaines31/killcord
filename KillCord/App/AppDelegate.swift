@@ -60,7 +60,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         return StatusItemController(
             model: model,
             openSettings: { settingsWindow.show(tab: $0) },
-            checkForUpdates: { [updater] in updater.checkForUpdates() }
+            checkForUpdates: { [updater] in updater.checkForUpdates() },
+            openConnection: { settingsWindow.show(connectionID: $0) }
         )
     }
 

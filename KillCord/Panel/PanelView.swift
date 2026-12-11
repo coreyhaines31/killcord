@@ -9,6 +9,7 @@ struct PanelView: View {
     var space = PanelSpace()
     let openSettings: (SettingsTab?) -> Void
     let checkForUpdates: () -> Void
+    var openConnection: (UUID) -> Void = { _ in }
 
     /// The heights of the parts outside the cards' scroll area, measured as drawn.
     @State private var chrome: [ChromePart: CGFloat] = [:]
@@ -42,7 +43,8 @@ struct PanelView: View {
                                 }
                                 ForEach(group.rows) { row in
                                     ProviderCard(connectionID: row.connectionID, provider: row.provider, name: row.name,
-                                                 model: model, now: context.date, openSettings: openSettings)
+                                                 model: model, now: context.date, openSettings: openSettings,
+                                                 openConnection: openConnection)
                                 }
                             }
                             capsRow
