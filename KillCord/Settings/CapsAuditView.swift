@@ -34,6 +34,11 @@ struct CapsAuditView: View {
                     CapsProviderRow(provider: provider, light: Self.light(model.capProgress(for: provider)),
                                     line: line(provider))
                 }
+                .overlay {
+                    if providers.isEmpty {
+                        Text("No matching providers").font(.callout).foregroundStyle(.secondary)
+                    }
+                }
                 Divider()
                 Toggle("Show all providers", isOn: $showsAll)
                     .toggleStyle(.checkbox)

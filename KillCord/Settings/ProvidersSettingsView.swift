@@ -39,7 +39,8 @@ struct ProvidersSettingsView: View {
     var body: some View {
         HStack(spacing: 0) {
             VStack(spacing: 0) {
-                ProvidersSidebar(model: model, selection: Binding(get: { selection }, set: { navigation.provider = $0 }))
+                ProvidersSidebar(model: model, selection: Binding(get: { selection }, set: { navigation.provider = $0 }),
+                                 showsNewSelection: !startsWithoutSelection || navigation.provider != nil)
                 Divider()
                 Button("Add provider…", systemImage: "plus") { showingPicker = true }
                     .frame(maxWidth: .infinity)
@@ -112,6 +113,7 @@ struct ProvidersSettingsView: View {
 struct ProvidersSidebar: View {
     let model: SpendModel
     @Binding var selection: ProviderSidebarItem
+    var showsNewSelection = true
 
     var body: some View {
         SidebarPicker(groups: groups, selection: $selection, row: row)
@@ -124,7 +126,7 @@ struct ProvidersSidebar: View {
             if selection == .new(provider) { items.append(.new(provider)) }
             return SidebarGroup(title: provider.info.name, items: items)
         }
-        if case .new(let provider) = selection, !connected.contains(provider) {
+        if showsNewSelection, case .new(let provider) = selection, !connected.contains(provider) {
             return accounts + [SidebarGroup(title: "Adding provider", items: [.new(provider)])]
         }
         return accounts
