@@ -164,6 +164,20 @@ func reading(_ provider: ProviderID, today: String?, month: String?, at: Date = 
         #expect(SpendText.coverage(summary, period: .month) == "Partial total: 1 account missing")
     }
 
+    @Test func balanceOnlyAccountsDontInventASpendTotal() {
+        let summary = SpendSummary(states: [reading(.fal, today: nil, month: nil)], context: context)
+        #expect(SpendText.menuBar(summary, period: .today).isEmpty)
+        #expect(SpendText.menuBar(summary, period: .month).isEmpty)
+    }
+
+    @Test func menuBarUsesTheReportedCurrency() {
+        let euros = Money(5, Currency("EUR"))
+        let snapshot = SpendSnapshot(provider: .anthropic, today: euros, month: euros, fetchedAt: testNow)
+        let summary = SpendSummary(states: [ProviderState(provider: .anthropic, connectionID: .of(.anthropic),
+                                                          snapshot: snapshot)], context: context)
+        #expect(SpendText.menuBar(summary, period: .today) == MoneyText.compact(euros))
+    }
+
     @Test func demoDataIsCoherent() {
         let states = DemoData.states(now: testNow)
         let summary = SpendSummary(states: states, context: FreshnessContext(
