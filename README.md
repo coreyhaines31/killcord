@@ -120,7 +120,7 @@ Or download `KillCord.dmg` from [Releases](https://github.com/coreyhaines31/kill
 
 ## First run
 
-Click the plug in the menu bar, then **Connect a Provider**. In **Settings › Providers**, pick a provider, paste its key, and click **Connect**. Kill Cord checks the key with the provider first, then saves it to the Keychain. Errors appear right there, and the key you typed stays in the field so you can fix it.
+Click the plug in the menu bar, then **Connect a Provider**. In **Settings › Providers**, click **Add provider…**, search for a service, then follow its setup steps and click **Connect**. Kill Cord checks the key with the provider first, then saves it to the Keychain. Errors appear right there, and the key you typed stays in the field so you can fix it.
 
 | Provider | Where to get the key |
 | --- | --- |
@@ -197,7 +197,9 @@ Never paste a key into a chat or an AI agent to set Kill Cord up. If you already
 | --- | --- |
 | **Checked 3:42p** | The number is current as of that check. |
 | **Last checked 11:42p, not live** | Kill Cord couldn't check since then: your Mac slept, went offline, the check failed, or Kill Cord wasn't running. The line under it says which. |
-| **\*** after a total | The total includes a number that isn't live. |
+| **\*** after the menu bar total | Some accounts are missing from this period, or a reading is no longer current. Open the panel for details. |
+| **Not available yet** | No spend has been reported for this period. This is different from a reported $0. |
+| **Partial total** | The displayed amount leaves out one or more accounts that have not reported this period. |
 | **Not reported yet** | The provider hasn't reported that period. Not the same as $0. Vercel and Cloudflare report by day, so today often reads this way. |
 | **Billing period from Nov 3** | Cloudflare reports by billing period, not calendar month. |
 | **data current through 11:00a** | The provider's own freshness stamp, where it gives one. |
