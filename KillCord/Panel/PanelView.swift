@@ -21,7 +21,7 @@ struct PanelView: View {
             Panel(accent: theme.stop, fillsHeight: true) {
                 Fascia(nameplate: "Kill Cord", timestamp: model.isDemo ? "Sample data" : status,
                        isLit: model.isOnline && !model.isAsleep) {
-                    if !model.connected.isEmpty {
+                    if model.connected.contains(where: { $0.info.capability.showsMoney }) {
                         TotalsView(summary: summary, hasBalances: model.hasBalances,
                                    hasManualPlans: !model.connections(for: .manual).isEmpty)
                     }
@@ -159,6 +159,7 @@ struct TotalsView: View {
         VStack(alignment: .leading, spacing: 4) {
             ReadingTile(period.title, value: SpendText.total(summary, period: period))
                 .minimumScaleFactor(0.75)
+                .fixedSize(horizontal: false, vertical: true)
             if let coverage = SpendText.coverage(summary, period: period) {
                 Text(coverage).font(.system(size: 11)).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
