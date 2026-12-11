@@ -37,11 +37,13 @@ enum DemoMode {
             ("general", AnyView(GeneralSettingsView(updater: updater, model: model))),
             ("providers", AnyView(ProvidersSettingsView(model: model))),
             ("thresholds", AnyView(ThresholdsSettingsView(model: model, alerts: alerts))),
-            ("caps", AnyView(CapsAuditView(model: model)))
+            ("caps", AnyView(CapsAuditView(model: model))),
+            ("picker", AnyView(ProviderPickerView(model: model, select: { _ in })))
         ]
         for (name, pane) in panes {
             let paneURL = url.deletingPathExtension().appendingPathExtension("\(name).png")
-            render(pane.frame(width: SettingsWindow.paneWidth), to: paneURL)
+            let width = ["providers", "caps"].contains(name) ? SettingsWindow.sidebarPaneWidth : SettingsWindow.paneWidth
+            render(pane.frame(width: width), to: paneURL)
         }
         let panel = PanelView(model: model, space: PanelSpace(availableHeight: panelHeight), openSettings: { _ in },
                               checkForUpdates: {})

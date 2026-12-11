@@ -16,50 +16,98 @@ enum ProviderSidebarItem: Hashable {
 struct ProvidersSettingsView: View {
     let model: SpendModel
     var openTab: @MainActor (SettingsTab) -> Void = { _ in }
-    @State private var selection: ProviderSidebarItem
+    @Bindable private var navigation: SettingsNavigation
+    private let initialSelection: ProviderSidebarItem
+    private var selection: ProviderSidebarItem { navigation.provider ?? initialSelection }
     @State private var justConnected: UUID?
+    @State private var showingPicker = false
+    private let startsWithoutSelection: Bool
     private let editorStart: ProviderEditor.Start
 
     init(model: SpendModel, selection: ProviderSidebarItem? = nil, editorStart: ProviderEditor.Start = .init(),
+         navigation: SettingsNavigation? = nil,
          openTab: @escaping @MainActor (SettingsTab) -> Void = { _ in }) {
         self.model = model
         self.openTab = openTab
         self.editorStart = editorStart
         let first = model.connections.first.map { ProviderSidebarItem.connection($0.id) } ?? .new(.anthropic)
-        _selection = State(initialValue: selection ?? first)
+        self.initialSelection = selection ?? first
+        self.startsWithoutSelection = selection == nil && model.connections.isEmpty
+        self.navigation = navigation ?? SettingsNavigation()
     }
 
     var body: some View {
         HStack(spacing: 0) {
-            ProvidersSidebar(model: model, selection: $selection)
+            if !startsWithoutSelection || navigation.provider != nil {
+                VStack(spacing: 0) {
+                    ProvidersSidebar(model: model, selection: Binding(get: { selection }, set: { navigation.provider = $0 }),
+                                     showsNewSelection: !startsWithoutSelection || navigation.provider != nil)
+                    Divider()
+                    Button("Add provider…", systemImage: "plus") { showingPicker = true }
+                        .frame(maxWidth: .infinity)
+                        .padding(12)
+                }
                 .frame(width: 230)
-            Divider()
+                Divider()
+            }
             editor
                 .id(selection)
                 .frame(maxWidth: .infinity)
         }
         .frame(height: 600)
+        .sheet(isPresented: $showingPicker) {
+            ProviderPickerView(model: model) { provider in
+                navigation.provider = .new(provider)
+                justConnected = nil
+                showingPicker = false
+            }
+        }
     }
 
     @ViewBuilder
     private var editor: some View {
+        if startsWithoutSelection && navigation.provider == nil {
+            ContentUnavailableView {
+                Label("Connect your first provider", systemImage: "link")
+            } description: {
+                Text("Choose a service to track its spend, balance, or usage.")
+            } actions: {
+                Button("Add provider…") { showingPicker = true }.buttonStyle(.borderedProminent)
+            }
+        } else {
+            selectedEditor
+        }
+    }
+
+    @ViewBuilder
+    private var selectedEditor: some View {
         switch selection {
         case .connection(let id):
             if let record = model.connection(id) {
                 ProviderEditor(provider: record.provider, connectionID: id, model: model, start: editorStart,
-                               justConnected: justConnected == id, select: select, openTab: openTab)
+                               justConnected: justConnected == id, select: select, openTab: navigate)
             } else {
-                ProviderEditor(provider: .anthropic, connectionID: nil, model: model, select: select, openTab: openTab)
+                ProviderEditor(provider: .anthropic, connectionID: nil, model: model, select: select, openTab: navigate)
             }
         case .new(let provider):
             ProviderEditor(provider: provider, connectionID: nil, model: model, start: editorStart, select: select,
-                           openTab: openTab)
+                           openTab: navigate)
         }
+    }
+
+    private func navigate(_ tab: SettingsTab) {
+        if tab == .caps {
+            switch selection {
+            case .connection(let id): navigation.capProvider = model.connection(id)?.provider
+            case .new(let provider): navigation.capProvider = provider
+            }
+        }
+        openTab(tab)
     }
 
     private func select(_ item: ProviderSidebarItem, connected: Bool) {
         if case .connection(let id) = item, connected { justConnected = id } else { justConnected = nil }
-        selection = item
+        navigation.provider = item
     }
 }
 
@@ -67,6 +115,7 @@ struct ProvidersSettingsView: View {
 struct ProvidersSidebar: View {
     let model: SpendModel
     @Binding var selection: ProviderSidebarItem
+    var showsNewSelection = true
 
     var body: some View {
         SidebarPicker(groups: groups, selection: $selection, row: row)
@@ -74,14 +123,15 @@ struct ProvidersSidebar: View {
 
     private var groups: [SidebarGroup<ProviderSidebarItem>] {
         let connected = model.connected.alphabetized
-        let available = ProviderID.allCases.filter { !connected.contains($0) }.alphabetized
         let accounts = connected.map { provider -> SidebarGroup<ProviderSidebarItem> in
             var items = model.connections(for: provider).map { ProviderSidebarItem.connection($0.id) }
             if selection == .new(provider) { items.append(.new(provider)) }
             return SidebarGroup(title: provider.info.name, items: items)
         }
-        return accounts + [SidebarGroup(title: connected.isEmpty ? "Providers" : "Not connected",
-                                        items: available.map { .new($0) })]
+        if showsNewSelection, case .new(let provider) = selection, !connected.contains(provider) {
+            return accounts + [SidebarGroup(title: "Adding provider", items: [.new(provider)])]
+        }
+        return accounts
     }
 
     private func row(_ item: ProviderSidebarItem) -> ProviderRow {

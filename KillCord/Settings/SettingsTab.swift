@@ -1,9 +1,13 @@
+import Foundation
+import KillCordCore
+import Observation
+
 /// The Settings window's tabs. Its own file so offscreen tests can compile the panes without the window.
 enum SettingsTab: String, CaseIterable {
     case general = "General"
     case providers = "Providers"
     case thresholds = "Alerts"
-    case caps = "Caps Audit"
+    case caps = "Spending caps"
     /// Kill Cord Teams, only when the `teamsEnabled` flag is on (off by default, no switch in the app).
     case teams = "Teams (preview)"
 
@@ -21,4 +25,10 @@ enum SettingsTab: String, CaseIterable {
     static func visible(teamsEnabled: Bool) -> [SettingsTab] {
         allCases.filter { $0 != .teams || teamsEnabled }
     }
+}
+
+@MainActor @Observable
+final class SettingsNavigation {
+    var provider: ProviderSidebarItem?
+    var capProvider: ProviderID?
 }

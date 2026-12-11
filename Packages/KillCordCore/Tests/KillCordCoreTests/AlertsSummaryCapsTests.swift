@@ -147,6 +147,37 @@ func reading(_ provider: ProviderID, today: String?, month: String?, at: Date = 
         #expect(SpendText.menuBar(SpendSummary(states: [], context: context), period: .today) == "")
     }
 
+    @Test func unavailableIsDifferentFromZero() {
+        let waiting = SpendSummary(states: [reading(.anthropic, today: nil, month: nil)], context: context)
+        #expect(SpendText.total(waiting, period: .today) == "Not available yet")
+        #expect(SpendText.menuBar(waiting, period: .month) == "…")
+        let zero = SpendSummary(states: [reading(.anthropic, today: "0", month: "0")], context: context)
+        #expect(SpendText.total(zero, period: .today) == "$0.00")
+        #expect(SpendText.coverage(zero, period: .today) == nil)
+    }
+
+    @Test func incompletePeriodsAreMarkedIndependently() {
+        let summary = SpendSummary(states: [reading(.anthropic, today: "1", month: "10"),
+                                            reading(.openai, today: "2", month: nil)], context: context)
+        #expect(SpendText.menuBar(summary, period: .today) == "$3.00")
+        #expect(SpendText.menuBar(summary, period: .month) == "$10.00*")
+        #expect(SpendText.coverage(summary, period: .month) == "Partial total: 1 account missing")
+    }
+
+    @Test func balanceOnlyAccountsDontInventASpendTotal() {
+        let summary = SpendSummary(states: [reading(.fal, today: nil, month: nil)], context: context)
+        #expect(SpendText.menuBar(summary, period: .today).isEmpty)
+        #expect(SpendText.menuBar(summary, period: .month).isEmpty)
+    }
+
+    @Test func menuBarUsesTheReportedCurrency() {
+        let euros = Money(5, Currency("EUR"))
+        let snapshot = SpendSnapshot(provider: .anthropic, today: euros, month: euros, fetchedAt: testNow)
+        let summary = SpendSummary(states: [ProviderState(provider: .anthropic, connectionID: .of(.anthropic),
+                                                          snapshot: snapshot)], context: context)
+        #expect(SpendText.menuBar(summary, period: .today) == MoneyText.compact(euros))
+    }
+
     @Test func demoDataIsCoherent() {
         let states = DemoData.states(now: testNow)
         let summary = SpendSummary(states: states, context: FreshnessContext(

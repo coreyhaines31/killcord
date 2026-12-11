@@ -9,7 +9,7 @@ import XCTest
 @MainActor
 final class TeamsTabTests: XCTestCase {
     /// The free app's Settings tabs before Teams existed, by identifier and order.
-    static let freeAppTabs = ["General", "Providers", "Alerts", "Caps Audit"]
+    static let freeAppTabs = ["General", "Providers", "Alerts", "Spending caps"]
 
     func testWithTeamsOffTheTabsAreExactlyTheFreeAppsTabs() {
         XCTAssertEqual(SettingsTab.visible(teamsEnabled: false).map(\.rawValue), Self.freeAppTabs)

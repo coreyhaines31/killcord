@@ -8,21 +8,42 @@ import SwiftUI
 /// changes a cap itself.
 struct CapsAuditView: View {
     let model: SpendModel
-    @State private var selection: ProviderID
+    @Bindable private var navigation: SettingsNavigation
+    @State private var showsAll = false
+    @State private var search = ""
+    private let initialSelection: ProviderID
+    private var selection: ProviderID { navigation.capProvider ?? initialSelection }
 
-    init(model: SpendModel, selection: ProviderID? = nil) {
+    init(model: SpendModel, selection: ProviderID? = nil, navigation: SettingsNavigation? = nil) {
         self.model = model
         // Open on the first provider with something to look at.
         let first = model.auditProviders.first { model.capProgress(for: $0).needsAttention > 0 }
-        _selection = State(initialValue: selection ?? first ?? .anthropic)
+        self.initialSelection = selection ?? first ?? .anthropic
+        self.navigation = navigation ?? SettingsNavigation()
+        _showsAll = State(initialValue: model.auditProviders.isEmpty || selection != nil)
     }
 
     var body: some View {
         HStack(spacing: 0) {
-            SidebarPicker(groups: [.init(title: "Providers", items: Self.providers(model))],
-                          selection: $selection) { provider in
-                CapsProviderRow(provider: provider, light: Self.light(model.capProgress(for: provider)),
-                                line: line(provider))
+            VStack(spacing: 0) {
+                TextField("Search providers", text: $search)
+                    .textFieldStyle(.roundedBorder)
+                    .padding(10)
+                SidebarPicker(groups: [.init(title: showsAll ? "All providers" : "Your providers", items: providers)],
+                              selection: Binding(get: { selection }, set: { navigation.capProvider = $0 })) { provider in
+                    CapsProviderRow(provider: provider, light: Self.light(model.capProgress(for: provider)),
+                                    line: line(provider))
+                }
+                .overlay {
+                    if providers.isEmpty {
+                        Text("No matching providers").font(.callout).foregroundStyle(.secondary)
+                    }
+                }
+                Divider()
+                Toggle("Show all providers", isOn: $showsAll)
+                    .toggleStyle(.checkbox)
+                    .font(.callout)
+                    .padding(12)
             }
             .frame(width: 230)
             Divider()
@@ -33,10 +54,13 @@ struct CapsAuditView: View {
         .frame(height: 600)
     }
 
-    /// Providers with at least one native cap Kill Cord knows about. Manual entries join when one is named after
-    /// a preset with caps.
-    static func providers(_ model: SpendModel) -> [ProviderID] {
-        ProviderID.allCases.filter { !model.capControls(for: $0).isEmpty }.alphabetized
+    private var providers: [ProviderID] {
+        var relevant = showsAll ? ProviderID.allCases : model.auditProviders
+        if let requested = navigation.capProvider, !relevant.contains(requested) { relevant.append(requested) }
+        return relevant.filter { provider in
+            !model.capControls(for: provider).isEmpty
+                && (search.isEmpty || provider.info.name.localizedStandardContains(search))
+        }.alphabetized
     }
 
     static func light(_ progress: CapAuditState.Progress) -> SignalLight {
@@ -47,9 +71,9 @@ struct CapsAuditView: View {
 
     private func line(_ provider: ProviderID) -> String {
         let progress = model.capProgress(for: provider)
-        if progress.isComplete { return "All \(progress.total) done" }
+        if progress.isComplete { return "All \(progress.total) reviewed" }
         let attention = progress.needsAttention
-        return "\(progress.done) of \(progress.total) done" + (attention > 0 && progress.done > 0
+        return "\(progress.done) of \(progress.total) reviewed" + (attention > 0 && progress.done > 0
             ? ", \(attention) to check" : "")
     }
 }
@@ -92,10 +116,10 @@ struct ProviderCapsView: View {
             ProviderHeader(
                 provider: provider, title: provider == .manual ? "Manual entries' caps" : "\(provider.info.name) caps",
                 status: CapsAuditView.light(progress).panel,
-                statusLabel: progress.isComplete ? "All done" : "\(progress.done) of \(progress.total) done",
+                statusLabel: progress.isComplete ? "Reviewed" : "\(progress.done) of \(progress.total) reviewed",
                 chips: [],
-                message: "Your provider's own caps are what stop a runaway bill. Turn each one on in the "
-                    + "provider's console, then mark it here. Kill Cord asks you to look again after 30 days."
+                message: "Set limits in the provider's console, then confirm them here. Kill Cord reads settings "
+                    + "where an API supports it; other limits need your confirmation every 30 days."
             )
             Form {
                 if canCheck {
@@ -174,7 +198,15 @@ struct CapRow: View {
                 }
                 Button("Read Docs") { NSWorkspace.shared.open(control.docURL) }
                 Spacer()
-                markButtons(status)
+            }
+            switch status {
+            case .verifiedOn, .enforced:
+                EmptyView()
+            default:
+                HStack {
+                    Spacer()
+                    markButtons(status)
+                }
             }
         } header: {
             // One line when it fits; otherwise the chips move under the name instead of squeezing it.
@@ -203,7 +235,16 @@ struct CapRow: View {
     private var chips: some View {
         HStack(spacing: 6) {
             Chip(text: control.enforcement.label, tint: enforcementTint)
-            Chip(text: control.verification == .api ? "Kill Cord can check" : "You mark it")
+            Chip(text: verificationLabel)
+        }
+    }
+
+    private var verificationLabel: String {
+        switch model.audit.status(of: control, now: Date()) {
+        case .verifiedOn, .enforced: "Verified by provider"
+        case .markedDone: "Confirmed by you"
+        case .notApplicable: "Not applicable"
+        case .notDone, .verifiedOff: control.verification == .api ? "API check available" : "You confirm it"
         }
     }
 
@@ -217,10 +258,10 @@ struct CapRow: View {
 
     private func statusSentence(_ status: CapAuditState.Status) -> String {
         switch status {
-        case .notDone: "Not done yet."
+        case .notDone: "Not confirmed yet."
         case .markedDone(let at, let recheck):
-            recheck ? "You marked this done \(SpendText.time(at)). Check it's still on."
-                : "Done. You marked it \(SpendText.time(at))."
+            recheck ? "Confirmed by you \(SpendText.time(at)). Check it's still on."
+                : "Confirmed by you \(SpendText.time(at))."
         case .notApplicable: "Marked not needed."
         case .verifiedOn(let detail, _), .verifiedOff(let detail, _), .enforced(let detail, _): detail
         }
@@ -231,10 +272,10 @@ struct CapRow: View {
         switch status {
         case .notDone, .verifiedOff:
             Button("Not Needed") { model.mark(control.id, .notApplicable(at: Date())) }
-            Button("Mark Done") { model.mark(control.id, .done(at: Date())) }
+            Button("I enabled this") { model.mark(control.id, .done(at: Date())) }
         case .markedDone(_, let recheck):
             if recheck {
-                Button("Still On") { model.mark(control.id, .done(at: Date())) }
+                Button("It’s still enabled") { model.mark(control.id, .done(at: Date())) }
             }
             Button("Undo") { model.mark(control.id, nil) }
         case .notApplicable:

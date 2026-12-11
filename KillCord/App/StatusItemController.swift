@@ -13,7 +13,7 @@ final class StatusItemController {
     private let space = PanelSpace()
 
     init(model: SpendModel, openSettings: @escaping (SettingsTab?) -> Void,
-         checkForUpdates: @escaping () -> Void) {
+         checkForUpdates: @escaping () -> Void, openConnection: @escaping (UUID) -> Void) {
         self.model = model
         // New status items start at the far left on recent macOS, which is off-screen on a crowded menu bar.
         UserDefaults.standard.register(defaults: ["NSStatusItem Preferred Position \(Self.autosaveName)": 1])
@@ -26,7 +26,10 @@ final class StatusItemController {
         let panel = PanelView(model: model, space: space, openSettings: { [weak popover] tab in
             popover?.performClose(nil)
             openSettings(tab)
-        }, checkForUpdates: checkForUpdates)
+        }, checkForUpdates: checkForUpdates, openConnection: { [weak popover] id in
+            popover?.performClose(nil)
+            openConnection(id)
+        })
         let hosting = NSHostingController(rootView: panel)
         hosting.sizingOptions = .preferredContentSize
         self.hosting = hosting
@@ -52,9 +55,8 @@ final class StatusItemController {
 
     private func toolTip(_ summary: SpendSummary, period: SpendText.MenuBarPeriod) -> String {
         guard !summary.rows.isEmpty else { return "\(Brand.name): connect a provider to see spend" }
-        let totals = period == .today ? summary.today : summary.month
-        var text = "\(Brand.name): \(MoneyText.string(totals)) \(period == .today ? "today" : "this month")"
-        if !summary.stale.isEmpty { text += ". * Some numbers aren't live." }
+        var text = "\(Brand.name): \(SpendText.total(summary, period: period)) \(period.title.lowercased())"
+        if let coverage = SpendText.coverage(summary, period: period) { text += ". " + coverage }
         if model.isDemo { text += " (sample data)" }
         return text
     }

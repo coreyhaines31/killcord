@@ -62,11 +62,13 @@ targets:
       - KillCord/Settings/SidebarPicker.swift
       - KillCord/Settings/SettingsComponents.swift
       - KillCord/Settings/BetaLabel.swift
+      - KillCord/Settings/AlertAmountDraft.swift
       - KillCord/Settings/TeamsWaitlistSection.swift
       - KillCord/Settings/SettingsTab.swift
       - KillCord/Settings/TeamsSettingsView.swift
       - KillCord/Model/TeamsModel.swift
       - KillCord/Settings/ProvidersSettingsView.swift
+      - KillCord/Settings/ProviderPickerView.swift
       - KillCord/Settings/ProviderEditor.swift
       - KillCord/Settings/ProviderEditor+Labels.swift
       - KillCord/Settings/ProviderDetailParts.swift
