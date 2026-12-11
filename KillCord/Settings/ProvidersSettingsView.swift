@@ -20,6 +20,8 @@ struct ProvidersSettingsView: View {
     private let initialSelection: ProviderSidebarItem
     private var selection: ProviderSidebarItem { navigation.provider ?? initialSelection }
     @State private var justConnected: UUID?
+    @State private var showingPicker = false
+    private let startsWithoutSelection: Bool
     private let editorStart: ProviderEditor.Start
 
     init(model: SpendModel, selection: ProviderSidebarItem? = nil, editorStart: ProviderEditor.Start = .init(),
@@ -30,23 +32,52 @@ struct ProvidersSettingsView: View {
         self.editorStart = editorStart
         let first = model.connections.first.map { ProviderSidebarItem.connection($0.id) } ?? .new(.anthropic)
         self.initialSelection = selection ?? first
+        self.startsWithoutSelection = selection == nil && model.connections.isEmpty
         self.navigation = navigation ?? SettingsNavigation()
     }
 
     var body: some View {
         HStack(spacing: 0) {
-            ProvidersSidebar(model: model, selection: Binding(get: { selection }, set: { navigation.provider = $0 }))
-                .frame(width: 230)
+            VStack(spacing: 0) {
+                ProvidersSidebar(model: model, selection: Binding(get: { selection }, set: { navigation.provider = $0 }))
+                Divider()
+                Button("Add provider…", systemImage: "plus") { showingPicker = true }
+                    .frame(maxWidth: .infinity)
+                    .padding(12)
+            }
+            .frame(width: 230)
             Divider()
             editor
                 .id(selection)
                 .frame(maxWidth: .infinity)
         }
         .frame(height: 600)
+        .sheet(isPresented: $showingPicker) {
+            ProviderPickerView(model: model) { provider in
+                navigation.provider = .new(provider)
+                justConnected = nil
+                showingPicker = false
+            }
+        }
     }
 
     @ViewBuilder
     private var editor: some View {
+        if startsWithoutSelection && navigation.provider == nil {
+            ContentUnavailableView {
+                Label("Connect your first provider", systemImage: "link")
+            } description: {
+                Text("Choose a service to track its spend, balance, or usage.")
+            } actions: {
+                Button("Add provider…") { showingPicker = true }.buttonStyle(.borderedProminent)
+            }
+        } else {
+            selectedEditor
+        }
+    }
+
+    @ViewBuilder
+    private var selectedEditor: some View {
         switch selection {
         case .connection(let id):
             if let record = model.connection(id) {
@@ -88,14 +119,15 @@ struct ProvidersSidebar: View {
 
     private var groups: [SidebarGroup<ProviderSidebarItem>] {
         let connected = model.connected.alphabetized
-        let available = ProviderID.allCases.filter { !connected.contains($0) }.alphabetized
         let accounts = connected.map { provider -> SidebarGroup<ProviderSidebarItem> in
             var items = model.connections(for: provider).map { ProviderSidebarItem.connection($0.id) }
             if selection == .new(provider) { items.append(.new(provider)) }
             return SidebarGroup(title: provider.info.name, items: items)
         }
-        return accounts + [SidebarGroup(title: connected.isEmpty ? "Providers" : "Not connected",
-                                        items: available.map { .new($0) })]
+        if case .new(let provider) = selection, !connected.contains(provider) {
+            return accounts + [SidebarGroup(title: "Adding provider", items: [.new(provider)])]
+        }
+        return accounts
     }
 
     private func row(_ item: ProviderSidebarItem) -> ProviderRow {

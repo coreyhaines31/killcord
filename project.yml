@@ -67,6 +67,7 @@ targets:
       - KillCord/Settings/TeamsSettingsView.swift
       - KillCord/Model/TeamsModel.swift
       - KillCord/Settings/ProvidersSettingsView.swift
+      - KillCord/Settings/ProviderPickerView.swift
       - KillCord/Settings/ProviderEditor.swift
       - KillCord/Settings/ProviderEditor+Labels.swift
       - KillCord/Settings/ProviderDetailParts.swift
