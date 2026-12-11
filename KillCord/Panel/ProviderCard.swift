@@ -20,6 +20,9 @@ struct ProviderCard: View {
     private var freshness: Freshness { model.freshness(connectionID, now: now) }
     private var snapshot: SpendSnapshot? { state?.snapshot }
     private var capability: SpendCapability { provider.info.capability }
+    private var currentRow: SpendSummary.Row? {
+        model.summary(now: now).rows.first { $0.connectionID == connectionID }
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
@@ -110,11 +113,13 @@ struct ProviderCard: View {
     private var money: some View {
         HStack(alignment: .firstTextBaseline, spacing: 18) {
             if capability.countsToday {
-                amount("Today", snapshot.map { SpendText.amount($0.today, isEstimate: $0.isEstimate) } ?? "Not read yet")
+                amount("Today", snapshot.map {
+                    SpendText.amount(currentRow?.today, isEstimate: $0.isEstimate)
+                } ?? "Not read yet")
             }
             if capability.countsMonth {
                 amount(snapshot.map { SpendText.monthLabel($0.monthKind, now: now) } ?? "This month",
-                       snapshot.map { SpendText.amount($0.month, isEstimate: $0.isEstimate) } ?? "Not read yet")
+                       snapshot.map { SpendText.amount(currentRow?.month, isEstimate: $0.isEstimate) } ?? "Not read yet")
             }
             Spacer()
         }
@@ -139,10 +144,10 @@ struct ProviderCard: View {
         if let balance = snapshot?.balance, let limit = limits?.lowBalance, balance.remaining <= limit {
             return "Low balance"
         }
-        if let today = snapshot?.today, today.currency == .usd, let limit = limits?.daily, today.amount >= limit {
+        if let today = currentRow?.today, today.currency == .usd, let limit = limits?.daily, today.amount >= limit {
             return "Daily alert amount reached"
         }
-        if let month = snapshot?.month, month.currency == .usd, let limit = limits?.monthly, month.amount >= limit {
+        if let month = currentRow?.month, month.currency == .usd, let limit = limits?.monthly, month.amount >= limit {
             return "Monthly alert amount reached"
         }
         return nil

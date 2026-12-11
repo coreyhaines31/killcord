@@ -208,23 +208,23 @@ struct ProviderSubtotal: View {
                 }
             }
             Spacer()
-            if group.provider.info.capability.showsMoney {
-                amount("Today", group.today)
-                amount("This month", group.month)
-            }
+            if group.provider.info.capability.countsToday { amount("Today", group.today) }
+            if group.provider.info.capability.countsMonth { amount("This month", group.month) }
         }
         .padding(.horizontal, 14)
         .padding(.top, 12)
         .padding(.bottom, 4)
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("\(group.provider.info.name), \(group.rows.count) accounts, today "
-            + "\(MoneyText.string(group.today)), this month \(MoneyText.string(group.month))")
     }
 
     private func amount(_ label: String, _ totals: MoneyTotals) -> some View {
         VStack(alignment: .trailing, spacing: 1) {
             Text(label).font(.system(size: 11)).foregroundStyle(.secondary)
-            Text(MoneyText.string(totals)).font(.system(size: 13, weight: .semibold).monospacedDigit())
+            Text(totals.isEmpty ? "Not available" : MoneyText.string(totals))
+                .font(.system(size: 13, weight: .semibold).monospacedDigit())
+            if !totals.isEmpty, group.rows.contains(where: { label == "Today" ? $0.today == nil : $0.month == nil }) {
+                Text("Partial total").font(.system(size: 10)).foregroundStyle(.secondary)
+            }
         }
     }
 }
