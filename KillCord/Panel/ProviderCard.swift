@@ -13,6 +13,7 @@ struct ProviderCard: View {
     let openSettings: (SettingsTab?) -> Void
     var openConnection: (UUID) -> Void = { _ in }
 
+    @State private var showsDetails = false
     @Environment(\.panelTheme) private var theme
 
     private var state: ProviderState? { model.states[connectionID] }
@@ -33,11 +34,17 @@ struct ProviderCard: View {
                     if provider.isBeta { BetaChip(compact: true) }
                 }
                 Spacer()
-                if provider == .manual {
-                    StatusLight(.off, "Not live")
-                } else {
-                    StatusLight(freshness.isLive ? .go : .caution, freshness.isLive ? "Checked" : "Not live")
+                Button {
+                    withAnimation(.snappy) { showsDetails.toggle() }
+                } label: {
+                    Image(systemName: showsDetails ? "chevron.up" : "chevron.down")
+                        .font(.system(size: 11, weight: .semibold))
+                        .frame(width: 24, height: 24)
+                        .contentShape(Rectangle())
                 }
+                .buttonStyle(.plain)
+                .accessibilityLabel("\(showsDetails ? "Hide" : "Show") details for \(name)")
+                .accessibilityValue(showsDetails ? "Expanded" : "Collapsed")
             }
             if provider == .manual {
                 manualRows
@@ -60,7 +67,7 @@ struct ProviderCard: View {
         if let plan = snapshot?.manual {
             amount([plan.plan, ManualText.price(plan)].compactMap { $0 }.joined(separator: ", ").nonEmpty ?? "Plan",
                    ManualText.renewal(plan, now: now))
-            if let allowance = ManualText.allowance(plan) {
+            if showsDetails, let allowance = ManualText.allowance(plan) {
                 Text(allowance).font(.system(size: 11)).foregroundStyle(.secondary)
             }
         }
@@ -68,9 +75,6 @@ struct ProviderCard: View {
 
     @ViewBuilder
     private var readingRows: some View {
-        Text(SpendText.freshness(freshness, now: now))
-            .font(PanelFont.body(11))
-            .foregroundStyle(theme.sub)
         if let balance = snapshot?.balance {
             balanceRow(balance)
         } else if capability.showsBalance {
@@ -85,18 +89,19 @@ struct ProviderCard: View {
             Text(reason).font(.system(size: 11)).foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
+        Text(freshnessLine)
+            .font(PanelFont.body(11))
+            .foregroundStyle(freshness.isLive ? theme.sub : theme.caution)
+            .fixedSize(horizontal: false, vertical: true)
         if provider == .custom {
-            Text("From your own setup. Kill Cord can't verify it.")
+            Text("Custom source, not verified by Kill Cord")
                 .font(.system(size: 11)).foregroundStyle(.secondary)
         }
-        if let asOf = snapshot?.dataAsOf {
-            Text("\(provider.info.name) data current through \(SpendText.time(asOf, now: now)).")
-                .font(.system(size: 11)).foregroundStyle(.secondary)
+        if let alert = alertLine {
+            Label(alert, systemImage: "exclamationmark.circle.fill")
+                .font(.system(size: 12)).foregroundStyle(theme.caution)
         }
-        if provider.info.lag.typical >= 3600 {
-            Text(provider.info.lag.note).font(.system(size: 11)).foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
-        }
+        if showsDetails { details }
         if let error = state?.lastError {
             errorRow(error)
         }
@@ -115,20 +120,55 @@ struct ProviderCard: View {
         }
     }
 
-    /// What's left, with its unit, and anything worth knowing about it. Never mixed into spend.
     private func balanceRow(_ balance: Balance) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
-            amount(balance.kind == .prepaid ? "Balance" : "Left this period", BalanceText.remaining(balance))
-            ForEach(BalanceText.details(balance, now: now), id: \.self) { line in
-                Text(line).font(.system(size: 11)).foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
+        amount(balance.kind == .prepaid ? "Prepaid balance" : "Left this period", BalanceText.remaining(balance))
+    }
+
+    private var freshnessLine: String {
+        var line = SpendText.freshness(freshness, now: now)
+        if let asOf = snapshot?.dataAsOf {
+            line += " · Data through " + SpendText.time(asOf, now: now)
+        } else if provider.info.lag.typical >= 3600 {
+            line += " · Data may lag " + SpendText.duration(provider.info.lag.typical)
         }
+        return line
+    }
+
+    private var alertLine: String? {
+        let limits = Preferences.thresholds.perConnection[connectionID]
+        if let balance = snapshot?.balance, let limit = limits?.lowBalance, balance.remaining <= limit {
+            return "Low balance"
+        }
+        if let today = snapshot?.today, today.currency == .usd, let limit = limits?.daily, today.amount >= limit {
+            return "Daily alert amount reached"
+        }
+        if let month = snapshot?.month, month.currency == .usd, let limit = limits?.monthly, month.amount >= limit {
+            return "Monthly alert amount reached"
+        }
+        return nil
+    }
+
+    private var details: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            if let balance = snapshot?.balance {
+                ForEach(BalanceText.details(balance, now: now), id: \.self) { line in
+                    Text(line).fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            if provider.info.lag.typical >= 3600 {
+                Text(provider.info.lag.note).fixedSize(horizontal: false, vertical: true)
+            }
+            Button("Account settings…") { openConnection(connectionID) }
+                .buttonStyle(.panelCompact)
+        }
+        .font(.system(size: 11))
+        .foregroundStyle(theme.sub)
+        .padding(.top, 4)
     }
 
     private var usage: some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text("Usage this month (Neon reports usage, not dollars)")
+            Text("Usage this month")
                 .font(.system(size: 11)).foregroundStyle(.secondary)
             if let metrics = snapshot?.usage, !metrics.isEmpty {
                 ForEach(metrics) { metric in
