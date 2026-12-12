@@ -3,42 +3,38 @@
   <div class="bx-wrap demo-intro">
     <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Kill Cord</a></li><li aria-current="page">Live demo</li></ol></nav>
     <p class="bx-badge"><i aria-hidden="true"></i>Live demo · Sample data</p>
-    <h1 id="demo-title">Try the panel <span>before you download.</span></h1>
-    <p class="bx-lede">This is a web copy of the panel that opens from Kill Cord’s menu bar icon, filled with made-up spend. Open a provider, switch the menu bar between today and this month, put the Mac to sleep, and work through the caps audit.</p>
+    <h1 id="demo-title">Try the <span>menu bar panel.</span></h1>
+    <p class="bx-lede">Switch periods, then put the sample Mac to sleep. Checks pause, but your provider’s hard limits still apply.</p>
   </div>
   <div class="bx-wrap demo-grid">
-    <figure class="stage demo-stage" aria-labelledby="demo-caption">
-      <div class="bx-mount stage-mount">
-        <span class="bx-screw"></span><span class="bx-screw"></span><span class="bx-screw"></span><span class="bx-screw"></span>
-        <div class="demo-panel" id="demo-panel">
-          <noscript><p class="demo-noscript">The live demo needs JavaScript. The <a href="/">homepage</a> shows the same panel as a still picture.</p></noscript>
-        </div>
-        <p class="demo-say" id="panel-say" aria-live="polite"></p>
-      </div>
-      <figcaption id="demo-caption">A web demo with sample data. It reads no keys, calls no provider, and saves nothing.</figcaption>
-    </figure>
-    <div class="demo-side">
-      <div class="bx-card demo-controls" id="demo-controls" hidden>
-        <span class="bx-eyebrow">Try it</span>
+    <div class="bx-card demo-controls" id="demo-controls" hidden>
         <div class="demo-control">
-          <span class="demo-label" id="period-label">Menu bar shows</span>
+          <span class="demo-label" id="period-label">Spend</span>
           <div class="demo-seg" role="group" aria-labelledby="period-label">
             <button type="button" data-period="today" aria-pressed="true">Today</button>
             <button type="button" data-period="month" aria-pressed="false">This month</button>
           </div>
         </div>
         <div class="demo-control">
-          <span class="demo-label" id="sleep-label">Your Mac</span>
-          <button type="button" class="demo-switch" id="sleep-switch" role="switch" aria-checked="false" aria-labelledby="sleep-label"><span class="demo-knob" aria-hidden="true"></span><span class="demo-switch-text">Awake</span></button>
+          <span class="demo-label">Sample Mac</span>
+          <button type="button" class="demo-switch" id="sleep-switch" role="switch" aria-checked="true" aria-label="Sample Mac awake"><span class="demo-knob" aria-hidden="true"></span><span class="demo-switch-text">Awake</span></button>
         </div>
         <div class="demo-actions">
-          <button type="button" class="bx-btn" id="open-caps">Open the caps audit</button>
-          <button type="button" class="bx-btn sec" id="reset-demo">Reset the demo</button>
+          <button type="button" class="bx-btn" id="open-caps" aria-controls="caps-audit">Review caps</button>
+          <button type="button" class="bx-btn sec" id="reset-demo">Reset demo</button>
         </div>
-        <p class="demo-hint">In the app, “Menu bar shows” is a setting. Kill Cord checks only while your Mac is awake, so sleep turns every number “not live” until the next check.</p>
-      </div>
-      <section class="pop light kc-win" id="caps-audit" aria-labelledby="caps-audit-title" hidden></section>
     </div>
+    <figure class="stage demo-stage" aria-labelledby="demo-caption">
+      <div class="bx-mount stage-mount">
+        <span class="bx-screw"></span><span class="bx-screw"></span><span class="bx-screw"></span><span class="bx-screw"></span>
+        <div class="demo-panel" id="demo-panel">
+          <noscript><p class="demo-noscript">The live demo needs JavaScript. <a href="/">View the sample panel</a> instead.</p></noscript>
+        </div>
+        <p class="demo-say" id="panel-say" aria-live="polite"></p>
+      </div>
+      <figcaption id="demo-caption">Sample data only. No keys, provider calls or saved changes.</figcaption>
+    </figure>
+    <section class="pop light kc-win" id="caps-audit" aria-labelledby="caps-audit-title" hidden></section>
   </div>
 </section>
 
@@ -50,10 +46,11 @@
       <p class="bx-intro">The labels in the demo are the ones the app uses. Kill Cord would rather show a gap than a number you can’t trust.</p>
     </div>
     <dl class="readings" aria-label="Labels in the demo">
-      <div><dt><span class="bx-led">Checked 9:23a</span></dt><dd>Current as of that check, made with your key while your Mac was awake.</dd></div>
+      <div><dt><span class="bx-led">Checked 9:21a</span></dt><dd>Kill Cord reached the provider at that time. Billing data can still lag by hours, as Google’s export does.</dd></div>
       <div><dt><span class="bx-led ca">Not live</span></dt><dd>Kill Cord couldn’t check since the time shown. The line under it says why, like Cloudflare after the Mac slept.</dd></div>
       <div><dt><code>$14.20 (estimate)</code></dt><dd>The provider’s data only supports an estimate, so the panel says so and the totals note it.</dd></div>
-      <div><dt><code>$25.47*</code></dt><dd>The total includes a number that isn’t live.</dd></div>
+      <div><dt><code>$401.53*</code></dt><dd>The total includes a number that isn’t live.</dd></div>
+      <div><dt>What counts as spend?</dt><dd>Each provider uses its own billing clock. Prepaid balances and plans you enter by hand stay out of both totals.</dd></div>
       <div><dt><code>Not reported yet</code></dt><dd>The provider hasn’t reported that period. Not the same as $0.</dd></div>
     </dl>
   </div>
@@ -64,7 +61,7 @@
     <div>
       <span class="bx-eyebrow">Get Kill Cord</span>
       <h2 id="get-title">Put your real numbers in the menu bar.</h2>
-      <p class="bx-intro">Kill Cord is free, with no account. Your keys stay in your Mac’s Keychain and go only to the provider they belong to.</p>
+      <p class="bx-intro">Open the DMG, drag Kill Cord to Applications and launch it. Click the plug and choose <b>Connect a Provider</b>. Your keys stay in Keychain.</p>
       <div class="bx-cta">
         <a class="bx-btn" href="{{download_url}}">Download for Mac <span aria-hidden="true">↓</span></a>
         <a class="bx-btn sec" href="/">Back to the homepage</a>

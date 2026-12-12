@@ -3,21 +3,19 @@
     <div class="hero-copy">
       <p class="bx-badge"><i aria-hidden="true"></i>Free · Source available · macOS 14+</p>
       <h1 id="hero-title">See your API spend <span>before the bill does.</span></h1>
-      <p class="bx-lede">Today’s and this month’s spend for every provider, plus what’s left on your prepaid credits, one click from your menu bar. Kill Cord says honestly how fresh each number is, and walks you through turning on the caps each provider already offers, since those are what actually stop a runaway bill.</p>
+      <p class="bx-lede">See daily spend, monthly totals and remaining credits in your Mac’s menu bar. Kill Cord checks billing and alerts you while your Mac is awake. Only your provider can enforce a spend cap.</p>
       <div class="bx-cta">
         <a class="bx-btn" href="{{download_url}}">Download for Mac <span aria-hidden="true">↓</span></a>
         <a class="bx-btn sec" href="https://github.com/coreyhaines31/killcord">View source <span aria-hidden="true">↗</span></a>
       </div>
-      <p class="brew-label">Or install with Homebrew</p>
-      <pre class="bx-code brew"><code>brew install --cask coreyhaines31/tap/killcord</code></pre>
-      <p class="bx-meta">Free with no account · Keys stay in your Keychain · macOS 14 Sonoma or later</p>
+      <p class="bx-meta">Direct DMG · No account · <a href="#install">Install with Homebrew</a></p>
     </div>
     <figure class="stage" aria-labelledby="stage-caption">
       <div class="bx-mount stage-mount">
         <span class="bx-screw"></span><span class="bx-screw"></span><span class="bx-screw"></span><span class="bx-screw"></span>
         {{popover}}
       </div>
-      <figcaption id="stage-caption">Kill Cord’s panel with sample data: totals up top, then each provider with when it was last checked.</figcaption>
+      <figcaption id="stage-caption">Sample panel · <a href="/demo/">Try the live demo →</a></figcaption>
     </figure>
   </div>
 </section>
@@ -30,7 +28,7 @@
     </div>
     <div class="problem-copy">
       <p>Usage-billed APIs don’t send a bill until it’s too late to matter. An agent loop, a leaked key, or a forgotten batch job can run all night, and you find out from an invoice.</p>
-      <p>Every provider already offers some kind of spend cap. They’re just easy to leave unset, spread across a different console for each one. Kill Cord puts the spend in one glance and gets those caps turned on.</p>
+      <p>Kill Cord shows you which services offer hard limits and where to set them. Once enabled, those limits keep working even when your Mac is asleep.</p>
     </div>
   </div>
 </section>
@@ -120,12 +118,12 @@
 <section class="bx-section" id="caps" aria-labelledby="caps-title">
   <div class="bx-wrap">
     <span class="bx-eyebrow">Caps audit</span>
-    <h2 id="caps-title">The caps that actually stop a runaway bill.</h2>
-    <p class="bx-intro">A menu bar number can’t stop spend. Each provider’s own caps can. For every provider, Kill Cord lists the spend controls it offers, says whether each is a hard stop or only an alert, and opens the exact console page to turn it on.</p>
+    <h2 id="caps-title">Kill Cord alerts you. Your provider enforces the cap.</h2>
+    <p class="bx-intro">Kill Cord opens the provider’s console. You turn on the limit there. Kill Cord never changes settings or blocks requests.</p>
     <div class="bx-grid steps3">
-      <article class="bx-card"><span class="bx-strip">No. 1</span><h3>See what each provider offers</h3><p>Every native control, labeled hard stop, partial stop, or alert only, so you know what will actually stop spend.</p></article>
-      <article class="bx-card"><span class="bx-strip">No. 2</span><h3>Open This Setting</h3><p>One button goes straight to the right page in the provider’s console. Kill Cord never changes a cap for you.</p></article>
-      <article class="bx-card"><span class="bx-strip">No. 3</span><h3>Confirmed, or your checkmark</h3><p>Where an API can confirm a cap (OpenAI, Google budgets, Cloudflare, Twilio, Neon), Kill Cord checks it every few hours. Elsewhere it’s your checkmark, and it asks you to look again after 30 days.</p></article>
+      <article class="bx-card"><span class="kind stop">Hard stop</span><h3>Requests fail</h3><p>Anthropic rejects new API requests once the organization hits its monthly limit.</p></article>
+      <article class="bx-card"><span class="kind part">Partial stop</span><h3>Some charges continue</h3><p>Vercel can pause production deployments while storage and AI Gateway charges continue.</p></article>
+      <article class="bx-card"><span class="kind alert">Alert only</span><h3>Traffic keeps flowing</h3><p>Twilio can notify you when spend crosses a threshold. The trigger alone stops nothing.</p></article>
     </div>
     <ul class="caps-list" aria-label="Native caps by provider">
       <li><b>Anthropic</b><span>Organization spend limit and per-workspace spend limits</span><em class="kind stop">Hard stop</em></li>
@@ -137,7 +135,7 @@
       <li><b>Neon</b><span>Spending threshold, and per-project consumption quotas</span><em class="kind stop">Alert + hard stop</em></li>
       <li><b>Supabase</b><span>The Pro plan Spend Cap</span><em class="kind part">Partial stop</em></li>
     </ul>
-    <p class="fine">Providers say even hard stops aren’t instant, so spend can run a little past a cap.</p>
+    <p class="fine">Even hard stops can lag, so spend can exceed the limit. Kill Cord checks settings where the API allows it. Otherwise, it reminds you to verify your checkmark after 30 days.</p>
   </div>
 </section>
 
@@ -163,9 +161,15 @@
   <div class="bx-wrap">
     <span class="bx-eyebrow">Providers</span>
     <h2 id="providers-title">Sixty-two services built in. Kill Cord only reads billing.</h2>
-    <p class="bx-intro">Kill Cord reads each provider’s own billing or balance data with a key you create. Here’s what it reads, and what it can and can’t see. Anything else connects as a custom service or a plan you enter by hand.</p>
+    <p class="bx-intro">Find the key you need and see whether your provider reports dollars, credits or usage. You can also connect a custom balance endpoint or enter a plan by hand.</p>
+    <div class="provider-filter" hidden>
+      <label for="provider-search">Find a provider</label>
+      <input type="search" id="provider-search" placeholder="Anthropic, OpenAI, Firecrawl…" aria-controls="provider-table">
+      <output for="provider-search"></output>
+    </div>
+    <script src="/providers.js" defer></script>
     <div class="table-wrap" role="region" aria-label="Provider coverage" tabindex="0">
-      <table class="coverage">
+      <table class="coverage" id="provider-table">
         <thead><tr><th scope="col">Provider</th><th scope="col">Spend source</th><th scope="col">Key you need</th><th scope="col">Dollars?</th></tr></thead>
         <tbody>
           <tr><th scope="row"><span class="pmark" aria-hidden="true"><svg viewBox="0 0 10 10"><use href="#m-anthropic"/></svg></span><a href="/track/anthropic/">Anthropic</a></th><td data-label="Spend source">Admin API cost report</td><td data-label="Key you need">Service account or Admin API key</td><td data-label="Dollars?">Yes, within about 5 minutes</td></tr>
@@ -291,8 +295,8 @@
   <div class="bx-wrap get-grid">
     <div>
       <span class="bx-eyebrow">Get Kill Cord</span>
-      <h2 id="install-title">Plug in your providers. Turn on the caps.</h2>
-      <p class="bx-intro">Free, with no account and no subscription. Click the plug, then Connect a Provider, and paste a billing key. Kill Cord checks it with the provider before it saves it.</p>
+      <h2 id="install-title">Get Kill Cord for Mac.</h2>
+      <p class="bx-intro">Open the DMG and drag Kill Cord to Applications. Launch it, click the plug in your menu bar and choose <b>Connect a Provider</b>. Your billing key stays in Keychain.</p>
       <div class="bx-cta">
         <a class="bx-btn" href="{{download_url}}">Download for Mac <span aria-hidden="true">↓</span></a>
         <a class="bx-btn sec" href="https://github.com/coreyhaines31/killcord">View source <span aria-hidden="true">↗</span></a>

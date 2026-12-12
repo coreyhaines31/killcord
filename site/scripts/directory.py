@@ -334,14 +334,14 @@ def killcord_section(s):
              '<p>Kill Cord is free, with no account, and it reads spend for ' + builtin_names + '.</p>' if tier == 'built-in' else
              ('<p>To add it, open Settings › Providers in Kill Cord, choose Manual entry, and pick it from the services '
               'with no billing API. Kill Cord is free, with no account.</p>') if tier == 'manual' else
-             (f'<p>Today Kill Cord tracks {builtin_names}. If you use any of those, it puts their spend in one glance and gets their caps turned on.</p>'
+             (f'<p>Today Kill Cord tracks {builtin_names}.</p>'
               if s['killcord'].get('note') else
-              '<p>If you also use any of those, Kill Cord puts their spend in one glance and gets their caps turned on.</p>'))
+              ''))
     return f'''  <section aria-labelledby="kc-title" class="kc-box">
     <h2 id="kc-title">{heading}</h2>
-    <p>{e(killcord_text(s))}</p>
-    {extra}
-    <div class="bx-cta"><a class="bx-btn" href="{{{{download_url}}}}">Download Kill Cord for Mac <span aria-hidden="true">↓</span></a></div>
+    <p>{e(killcord_text(s))}</p>{extra}
+    <p>Kill Cord monitors billing while your Mac is awake. Only the provider can enforce a <a href="/#caps">native spend cap</a>.</p>
+    <div class="bx-cta"><a class="bx-btn" href="{{{{download_url}}}}">Download Kill Cord for Mac <span aria-hidden="true">↓</span></a><a class="bx-btn sec" href="/demo/">Try the live demo</a></div>
     <p class="bx-meta">Free with no account · Keys stay in your Keychain · macOS 14 or later</p>
   </section>
 '''

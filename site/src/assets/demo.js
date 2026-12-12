@@ -32,11 +32,15 @@
     overdue: 'No successful check for a while.'
   };
 
-  // Connections, in the app's demo order. checked = minutes since Monday midnight (negative = earlier days).
+  // Show balances just after the first spend group. checked = minutes since Monday midnight.
   function connections() {
     return [
       { id: 'anthropic', provider: 'Anthropic', name: 'Anthropic', mark: 'm-anthropic', checked: START - 3, today: 18.42, month: 212.07 },
       { id: 'anthropic-2', provider: 'Anthropic', name: 'Client work', mark: 'm-anthropic', checked: START - 3, today: 6.10, month: 48.95 },
+      { id: 'dataforseo', provider: 'DataForSEO', name: 'DataForSEO', letter: 'D', checked: START - 4,
+        balance: { label: 'Balance', value: '$41.25 left', details: ['$50.00 deposited.', '$8.75 used.', 'Prepaid: it doesn’t reset. Top it up on the provider’s site.'] } },
+      { id: 'firecrawl', provider: 'Firecrawl', name: 'Firecrawl', letter: 'F', checked: START - 6,
+        balance: { label: 'Left this period', value: '2,140 credits left', details: ['Resets Dec 14.'] } },
       { id: 'google', provider: 'Google Cloud and Gemini', name: 'Google Cloud and Gemini', mark: 'm-google', checked: START - 40, today: 4.90, month: 61.33,
         notes: ['Google Cloud and Gemini data current through ' + clock(START - 420) + '.',
           'Google’s billing export runs hours behind, typically up to a day, with no guarantee. Today’s number usually reads low.'] },
@@ -48,10 +52,6 @@
       { id: 'twilio', provider: 'Twilio', name: 'Twilio', mark: 'm-twilio', checked: null, today: null, month: null,
         error: 'Twilio rejected the key. It may be revoked, expired, or the wrong kind: Kill Cord needs an API key or Auth Token.' },
       { id: 'neon', provider: 'Neon', name: 'Neon', mark: 'm-neon', checked: START - 9, usage: [['Compute', '41.7 CU-hours'], ['Root branch storage', '0.82 GB-months']] },
-      { id: 'dataforseo', provider: 'DataForSEO', name: 'DataForSEO', letter: 'D', checked: START - 4,
-        balance: { label: 'Balance', value: '$41.25 left', details: ['$50.00 deposited.', '$8.75 used.', 'Prepaid: it doesn’t reset. Top it up on the provider’s site.'] } },
-      { id: 'firecrawl', provider: 'Firecrawl', name: 'Firecrawl', letter: 'F', checked: START - 6,
-        balance: { label: 'Left this period', value: '2,140 credits left', details: ['Resets Dec 14.'] } },
       { id: 'truelist', provider: 'Manual', name: 'Truelist', letter: 'T', manual: { plan: 'Starter, $49.00 a month', renews: 'Renews Dec 10', allowance: '10,000 credits a month included' } }
     ];
   }
@@ -228,14 +228,11 @@
       seen[c.provider] = true;
     });
     const notes = [];
-    if (stale.length) notes.push('* Includes numbers that aren’t live: ' + list(stale) + '.');
-    if (missing.length) notes.push('Today leaves out ' + list(missing) + ' (not reported yet or not read).');
+    if (stale.length) notes.push(state.asleep ? '* Asleep. All readings are not live.' : '* Not live: ' + list(stale) + '.');
     if (estimates) notes.push('Includes estimates.');
-    notes.push('Balances are what’s left, not spend, so they’re not in these totals.');
-    notes.push('Plans you entered by hand aren’t live and aren’t in these totals.');
-    notes.push('Each provider’s day and month follow its own billing clock.');
-    const star = stale.length ? '*' : '';
-    return { today: money(today) + star, month: money(month) + star, notes };
+    if (missing.length) notes.push('No daily spend for ' + list(missing) + '.');
+    return { today: money(today) + (stale.some((p) => !missing.includes(p)) ? '*' : ''),
+      month: money(month) + (stale.length ? '*' : ''), notes };
   }
 
   function markSvg(c) {
@@ -323,11 +320,11 @@
       + '<div class="fas"><div class="fh"><span class="np"><i></i>KILL CORD</span><span class="kc-status"><span class="ts">' + status + '</span>'
       + '<span class="tbar"><button type="button" class="tbi" id="refresh" aria-label="Refresh spend"' + (state.asleep || state.checking ? ' disabled' : '') + '>↻</button></span></span></div>'
       + '<div class="tiles"><div' + (state.period === 'today' ? ' class="on"' : '') + '><span class="k2">Today</span><b>' + esc(s.today) + '</b></div><div' + (state.period === 'month' ? ' class="on"' : '') + '><span class="k2">This month</span><b>' + esc(s.month) + '</b></div></div>'
-      + s.notes.map((n) => '<p class="ln">' + esc(n) + '</p>').join('')
-      + '<div class="labs"><span class="lo">Sample data</span><span class="ls">API spend monitor</span></div></div>'
+      + '<p class="ln">' + esc(s.notes.join(' ')) + '</p>'
+      + '<div class="labs"><span class="lo">Sample data</span><span class="ls">Balances excluded</span></div></div>'
       + '<div class="kc-scroll">' + cards
       + '<div class="kc-caps"><p class="sect"><span>Native spending caps</span></p>'
-      + '<button type="button" class="kc-capsbtn" id="caps-row" aria-haspopup="dialog"><span class="led-l ' + (attention ? 'ca' : 'go') + '">' + (attention ? attention + ' to review' : 'Nothing to review') + '</span><span class="chev" aria-hidden="true">›</span></button>'
+      + '<button type="button" class="kc-capsbtn" id="caps-row" aria-controls="caps-audit"><span class="led-l ' + (attention ? 'ca' : 'go') + '">' + (attention ? attention + ' to review' : 'Nothing to review') + '</span><span class="chev" aria-hidden="true">›</span></button>'
       + '<p class="ln">Review provider limits. Kill Cord does not stop spending.</p></div></div>'
       + '<div class="pf"><button type="button" data-say="settings">Settings… <span class="kbd">⌘,</span></button><button type="button" data-say="quit">Quit Kill Cord <span class="kbd">⌘Q</span></button></div>'
       + '</div>';
@@ -346,10 +343,10 @@
     });
     html += '</div><div class="kc-wbody" role="tabpanel" aria-labelledby="tab-' + group.controls[0].id.split('.')[0] + '">';
     html += '<div class="kc-whead"><h3>' + esc(group.provider) + ' caps</h3><span class="led-l ' + groupLight(p) + '">' + (p.complete ? 'All done' : p.done + ' of ' + p.total + ' done') + '</span>'
-      + '<p>Your provider’s own caps are what stop a runaway bill. Turn each one on in the provider’s console, then mark it here. Kill Cord asks you to look again after 30 days.</p></div>';
+      + '<p>Set limits in the provider’s console. Hard stops block covered usage. Alerts only notify you. Marking a step here never changes a provider setting.</p></div>';
     if (canCheck) {
       html += '<div class="kc-check"><span><b>Check with your key</b><small>' + esc(group.provider) + '’s API can confirm some of these. Kill Cord also checks every 6 hours.</small></span>'
-        + '<button type="button" class="b sm" id="check-now"' + (state.checking ? ' disabled' : '') + '>' + (state.checking ? 'Checking…' : 'Check Now') + '</button></div>';
+        + '<button type="button" class="b sm" id="check-now"' + (state.asleep || state.checking ? ' disabled' : '') + '>' + (state.asleep ? 'Asleep' : state.checking ? 'Checking…' : 'Check Now') + '</button></div>';
     }
     group.controls.forEach((c) => {
       const s = status(c);
@@ -395,7 +392,8 @@
     }
     controlsEl.querySelectorAll('[data-period]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.period === state.period)));
     const sw = document.getElementById('sleep-switch');
-    sw.setAttribute('aria-checked', String(state.asleep));
+    sw.disabled = state.checking;
+    sw.setAttribute('aria-checked', String(!state.asleep));
     sw.querySelector('.demo-switch-text').textContent = state.asleep ? 'Asleep' : 'Awake';
     if (focusSelector) {
       const el = document.querySelector(focusSelector);
@@ -418,7 +416,7 @@
         delete c.stale;
         if (c.transient) { delete c.error; delete c.transient; }
       });
-      render();
+      render(document.activeElement === document.body ? (message ? '#sleep-switch' : '#refresh') : null);
       say(message || 'Checked just now. In the app, ↻ reads each provider’s billing API with your key. Twilio stays red: its sample key is rejected, and Fix in Settings… is how you’d replace it.');
     }, 1200);
   }
@@ -453,7 +451,7 @@
     if (t.id === 'sleep-switch') {
       if (state.asleep) {
         state.asleep = false;
-        refresh('Awake again. Kill Cord checks about 10 seconds after wake, and every number is live once its check succeeds.');
+        refresh('Awake again. Kill Cord checks about 10 seconds after wake. Billing data can still lag.');
       } else {
         state.asleep = true;
         render();
@@ -462,6 +460,7 @@
       return;
     }
     if (t.id === 'caps-row' || t.id === 'open-caps') {
+      state.capsOpener = t.id;
       state.capsOpen = true;
       if (!state.capsProvider) {
         const first = CAPS.find((g) => progress(g).attention > 0);
@@ -474,7 +473,7 @@
     }
     if (t.id === 'caps-close') {
       state.capsOpen = false;
-      render('#caps-row');
+      render('#' + (state.capsOpener || 'open-caps'));
       return;
     }
     if (t.dataset.caps) {

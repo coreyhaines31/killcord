@@ -1,38 +1,27 @@
 {{marks}}
-<div class="kc-bar" aria-hidden="true"><span class="kc-item"><svg viewBox="0 0 18 18"><use href="#g-kill"/></svg>$25.47*</span><span>Mon 9:24 AM</span></div>
-<div class="pop light kc-pop" style="--acc:var(--st)" data-pop="kill">
+<div class="kc-bar"><span class="kc-item" aria-hidden="true"><svg viewBox="0 0 18 18"><use href="#g-kill"/></svg>$25.47</span><span>Mon 9:24 AM</span></div>
+<div class="pop light kc-pop kc-preview" style="--acc:var(--st)" data-pop="kill">
   <div class="fas">
-    <div class="fh"><span class="np"><i></i>KILL CORD</span><span class="kc-status"><span class="ts">Local monitoring</span><span class="tbar"><span class="tbi">↻</span></span></span></div>
+    <div class="fh"><span class="np"><i></i>KILL CORD</span><span class="ts">Sample data</span></div>
     <div class="tiles">
-      <div><span class="k2">Today</span><b>$25.47*</b></div>
-      <div><span class="k2">This month</span><b>$338.38*</b></div>
+      <div><span class="k2">Spent today</span><b>$25.47</b></div>
+      <div><span class="k2">This month</span><b>$311.20</b></div>
     </div>
-    <p class="ln">* Includes numbers that aren’t live: Cloudflare.</p>
-    <p class="ln">Today leaves out Vercel, Cloudflare, and Twilio (not reported yet or not read).</p>
-    <p class="ln">Each provider’s day and month follow its own billing clock.</p>
-    <div class="labs"><span class="lo">Sample data</span><span class="ls">API spend monitor</span></div>
   </div>
-  <div class="kc-prov">
-    <div class="kc-head"><b><span class="pmark" aria-hidden="true"><svg viewBox="0 0 10 10"><use href="#m-anthropic"/></svg></span>Anthropic</b><span class="led-l go">Checked</span></div>
-    <p class="kc-sub">Checked 9:23a</p>
-    <div class="kc-pair"><span><small>Today</small>$18.42</span><span><small>This month</small>$212.07</span></div>
-  </div>
-  <div class="kc-prov">
-    <div class="kc-head"><b><span class="pmark" aria-hidden="true"><svg viewBox="0 0 10 10"><use href="#m-google"/></svg></span>Google Cloud and Gemini</b><span class="led-l go">Checked</span></div>
-    <p class="kc-sub">Checked 8:46a</p>
-    <div class="kc-pair"><span><small>Today</small>$4.90</span><span><small>This month</small>$61.33</span></div>
-    <p class="kc-note">Google Cloud and Gemini data current through 2:26a.</p>
-    <p class="kc-note">Google’s billing export runs hours behind, typically up to a day, with no guarantee. Today’s number usually reads low.</p>
-  </div>
-  <div class="kc-prov">
-    <div class="kc-head"><b><span class="pmark" aria-hidden="true"><svg viewBox="0 0 10 10"><use href="#m-openai"/></svg></span>OpenAI</b><span class="led-l go">Checked</span></div>
-    <p class="kc-sub">Checked 9:23a</p>
-    <div class="kc-pair"><span><small>Today</small>$2.15</span><span><small>This month</small>$37.80</span></div>
-  </div>
-  <div class="kc-prov">
-    <div class="kc-head"><b><span class="pmark" aria-hidden="true"><svg viewBox="0 0 10 10"><use href="#m-vercel"/></svg></span>Vercel</b><span class="led-l go">Checked</span></div>
-    <p class="kc-sub">Checked 9:04a</p>
-    <div class="kc-pair"><span><small>Today</small>Not reported yet</span><span><small>This month</small>$24.00</span></div>
-  </div>
-  <div class="pf"><span>Settings… <span class="kbd">⌘,</span></span><span>Quit Kill Cord <span class="kbd">⌘Q</span></span></div>
+  <table>
+    <thead><tr><th scope="col">API spend</th><th scope="col">Today</th><th scope="col">Month</th></tr></thead>
+    <tbody>
+      <tr><th scope="row"><span class="pmark" aria-hidden="true"><svg viewBox="0 0 10 10"><use href="#m-anthropic"/></svg></span>Anthropic<small class="led-l go">Checked 9:23 AM</small></th><td>$18.42</td><td>$212.07</td></tr>
+      <tr><th scope="row"><span class="pmark" aria-hidden="true"><svg viewBox="0 0 10 10"><use href="#m-google"/></svg></span>Google Cloud<small class="led-l ca">Checked 8:46 AM</small><small>Data through 2:26 AM</small></th><td>$4.90</td><td>$61.33</td></tr>
+      <tr><th scope="row"><span class="pmark" aria-hidden="true"><svg viewBox="0 0 10 10"><use href="#m-openai"/></svg></span>OpenAI<small class="led-l go">Checked 9:23 AM</small></th><td>$2.15</td><td>$37.80</td></tr>
+    </tbody>
+  </table>
+  <table>
+    <thead><tr><th scope="col">Prepaid</th><th scope="col">Remaining</th></tr></thead>
+    <tbody>
+      <tr><th scope="row"><span class="pmark" aria-hidden="true">D</span>DataForSEO<small class="led-l go">Checked 9:20 AM</small></th><td>$41.25</td></tr>
+      <tr><th scope="row"><span class="pmark" aria-hidden="true">F</span>Firecrawl<small class="led-l go">Checked 9:18 AM</small></th><td>2,140 credits</td></tr>
+    </tbody>
+  </table>
+  <p class="pf">Prepaid balances stay out of spend totals.</p>
 </div>
