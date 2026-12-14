@@ -37,5 +37,15 @@
     "og_description": "Company API spend across every provider, spend by person from Anthropic and OpenAI billing, and alerts that run 24/7. Join the waitlist.",
     "body_class": "teams-page",
     "updated": "2026-11-24"
+  },
+  {
+    "path": "about/index.html",
+    "title": "About Kill Cord: the free Mac app by Corey Haines",
+    "crumb": "About",
+    "description": "Why Corey Haines built Kill Cord, the free Mac app that shows your API spend in the menu bar, and the other free Mac apps he makes.",
+    "og_title": "About Kill Cord and Corey Haines",
+    "og_description": "Why Corey Haines built Kill Cord, the free Mac app that shows your API spend in the menu bar, and the other free Mac apps he makes.",
+    "body_class": "article-page",
+    "updated": "2026-12-12"
   }
 ]
