@@ -93,14 +93,30 @@ public enum SpendText {
         return "\(NSDecimalNumber(decimal: rounded).stringValue) \(metric.unit)"
     }
 
-    /// The menu bar's text: compact total, with a marker when it isn't the whole, live story.
+    public static func total(_ summary: SpendSummary, period: MenuBarPeriod) -> String {
+        let totals = summary.totals(for: period)
+        return totals.isEmpty ? "Not available yet" : MoneyText.string(totals)
+    }
+
+    public static func coverage(_ summary: SpendSummary, period: MenuBarPeriod) -> String? {
+        if summary.totals(for: period).isEmpty { return "Waiting for spend data" }
+        var parts: [String] = []
+        let missing = summary.missing(for: period).count
+        if missing > 0 { parts.append("Partial total: \(missing) \(missing == 1 ? "account" : "accounts") missing") }
+        if !summary.stale(for: period).isEmpty { parts.append("Includes older readings") }
+        return parts.isEmpty ? nil : parts.joined(separator: "; ")
+    }
+
+    /// The menu bar's text: compact total, with a marker when it isn't complete or current.
     public static func menuBar(_ summary: SpendSummary, period: MenuBarPeriod) -> String {
-        let totals = period == .today ? summary.today : summary.month
         guard !summary.rows.isEmpty else { return "" }
-        let usd = totals.amount(in: .usd) ?? .zero()
-        var text = MoneyText.compact(usd)
-        if totals.byCurrency.keys.contains(where: { $0 != .usd }) { text += "+" }
-        if !summary.stale.isEmpty { text += "*" }
+        let totals = summary.totals(for: period)
+        guard let first = totals.amounts.first else {
+            return summary.missing(for: period).isEmpty ? "" : "…"
+        }
+        var text = MoneyText.compact(first)
+        if totals.amounts.count > 1 { text += "+" }
+        if coverage(summary, period: period) != nil { text += "*" }
         return text
     }
 

@@ -99,9 +99,33 @@ final class AccountsTests: XCTestCase {
         let folder = renderFolder()
         for dark in [false, true] {
             let suffix = dark ? "dark" : "light"
+            let firstRun = ProvidersSettingsView(model: model).frame(width: 700)
+            try render(firstRun, dark: dark, to: folder.appendingPathComponent("providers-first-run-\(suffix).png"))
             let pane = ProvidersSettingsView(model: model, selection: .new(.anthropic),
                                              editorStart: .init(showsWhy: true)).frame(width: 700)
             try render(pane, dark: dark, to: folder.appendingPathComponent("anthropic-setup-\(suffix).png"))
+        }
+    }
+
+    func testRendersUnavailableTotalsAndProviderDiscovery() throws {
+        let model = demoModel()
+        let now = Date()
+        let summary = SpendSummary(states: [ProviderState(provider: .anthropic, connectionID: UUID())],
+                                   context: FreshnessContext(now: now, launchedAt: now, interval: 900))
+        let folder = renderFolder()
+        for dark in [false, true] {
+            let suffix = dark ? "dark" : "light"
+            try render(TotalsView(summary: summary).frame(width: 312), dark: dark,
+                       to: folder.appendingPathComponent("totals-unavailable-\(suffix).png"))
+            try render(ProviderPickerView(model: model, select: { _ in }), dark: dark,
+                       to: folder.appendingPathComponent("provider-picker-\(suffix).png"))
+            let navigation = SettingsNavigation()
+            navigation.provider = .connection(try XCTUnwrap(model.connections(for: .anthropic).last?.id))
+            try render(ProvidersSettingsView(model: model, navigation: navigation).frame(width: 700), dark: dark,
+                       to: folder.appendingPathComponent("account-navigation-\(suffix).png"))
+            navigation.capProvider = .openai
+            try render(CapsAuditView(model: model, navigation: navigation).frame(width: 700), dark: dark,
+                       to: folder.appendingPathComponent("caps-navigation-\(suffix).png"))
         }
     }
 

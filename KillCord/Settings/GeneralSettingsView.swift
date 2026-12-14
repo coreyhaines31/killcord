@@ -35,7 +35,7 @@ struct GeneralSettingsView: View {
                     ForEach(SpendText.MenuBarPeriod.allCases) { Text("Total spend \($0.title.lowercased())").tag($0) }
                 } label: {
                     Text("Menu bar shows")
-                    Text("An asterisk means a number isn't live.")
+                    Text("An asterisk means some readings are missing or no longer current.")
                 }
             }
             Section {
