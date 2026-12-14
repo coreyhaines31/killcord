@@ -176,13 +176,16 @@ struct ProviderHeader: View {
         HStack(alignment: .top, spacing: 12) {
             ProviderMark(provider: provider, size: 34, serviceName: title)
             VStack(alignment: .leading, spacing: 5) {
-                HStack(alignment: .firstTextBaseline, spacing: 10) {
-                    Text(title)
-                        .font(PanelFont.condensed(22, .semibold))
-                        .lineLimit(1)
-                        .accessibilityAddTraits(.isHeader)
-                    Spacer(minLength: 8)
-                    StatusLight(status, statusLabel)
+                ViewThatFits(in: .horizontal) {
+                    HStack(alignment: .firstTextBaseline, spacing: 10) {
+                        heading.fixedSize()
+                        Spacer(minLength: 8)
+                        StatusLight(status, statusLabel).fixedSize()
+                    }
+                    VStack(alignment: .leading, spacing: 6) {
+                        heading.fixedSize(horizontal: false, vertical: true)
+                        StatusLight(status, statusLabel)
+                    }
                 }
                 HStack(spacing: 6) {
                     ForEach(chips, id: \.self) { Chip(text: $0) }
@@ -204,6 +207,11 @@ struct ProviderHeader: View {
         .padding(.horizontal, 20)
         .padding(.top, 18)
         .padding(.bottom, 4)
+    }
+    private var heading: some View {
+        Text(title)
+            .font(PanelFont.condensed(22, .semibold))
+            .accessibilityAddTraits(.isHeader)
     }
 }
 

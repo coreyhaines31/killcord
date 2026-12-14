@@ -108,7 +108,7 @@ struct SpendReadout: View {
     }
 }
 
-/// This provider's native caps as a checklist, with a way into Caps Audit.
+/// This provider's native caps as a checklist, with a way into Spending caps.
 struct CapsSummarySection: View {
     let provider: ProviderID
     let model: SpendModel
@@ -136,7 +136,7 @@ struct CapsSummarySection: View {
                 HStack {
                     Text("Spend caps")
                     Spacer()
-                    Button("Open Caps Audit") { openTab(.caps) }
+                    Button("Open Spending caps") { openTab(.caps) }
                         .buttonStyle(.link)
                         .font(.callout)
                 }
