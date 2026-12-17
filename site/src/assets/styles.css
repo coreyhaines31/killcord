@@ -143,6 +143,30 @@ img {max-width: 100%}
 .band-link {margin-top: 24px}
 .band-link a {color: #f0f0f0; font-weight: 600}
 
+/* Founder letter */
+.founder {display: grid; grid-template-columns: minmax(180px, 250px) minmax(0, 660px); justify-content: center; gap: 24px clamp(36px, 5vw, 64px)}
+.founder figure {grid-area: 1 / 1 / 3 / 2; margin: 0}
+.founder img {display: block; height: auto}
+.founder figure img {width: 100%; border-radius: 12px; box-shadow: 0 0 0 1px var(--bx-rule)}
+.founder figcaption {margin-top: 14px; font-size: 15px; color: var(--bx-muted)}
+.founder figcaption strong {display: block; font-size: 18px}
+.founder-letter {display: grid; gap: 14px; font-size: 18px; line-height: 1.55; color: var(--bx-ink2)}
+.founder strong, .founder em {color: var(--bx-ink); font-weight: 600}
+.founder em {display: block; margin-block: 8px; font: italic 500 24px/1.3 var(--bx-body); text-wrap: pretty}
+.founder-letter img {width: 166px; margin-top: 8px}
+@media (prefers-color-scheme: dark) {
+  .founder-letter img {filter: invert(1)}
+}
+@media (max-width: 760px) {
+  .founder {grid-template-columns: minmax(0, 580px); gap: 20px}
+  .founder figure {grid-area: auto; display: flex; align-items: center; gap: 14px}
+  .founder figure img {width: 60px; height: 60px; object-fit: cover; object-position: center 25%; border-radius: 50%}
+  .founder figcaption {margin: 0}
+  .founder-letter {font-size: 16px}
+  .founder em {font-size: 21px}
+  .founder-letter img {width: 142px}
+}
+
 /* Get Kill Cord */
 .get-grid {display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, .7fr); gap: 40px; align-items: center}
 .get-mount {gap: 18px; padding-block: 44px}
