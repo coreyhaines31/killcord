@@ -230,6 +230,13 @@ img {max-width: 100%}
 .plan .price small {font: 400 16px/1 var(--bx-body); color: var(--bx-muted)}
 .plan ul {margin: 0; padding-left: 18px; display: grid; gap: 4px; color: var(--bx-ink2)}
 .offer {margin-top: 22px; max-width: 760px}
+.bx .plan-head {margin-top: 48px; font: 600 22px/1.2 var(--bx-display)}
+#pricing .fine {max-width: 760px}
+.plan-copy {margin-top: 10px; max-width: 68ch; color: var(--bx-ink2)}
+.plans.counts {margin-top: 18px}
+.bx-led.off::before {background: #8c8e90; box-shadow: none}
+.includes {margin: 16px 0 0; padding-left: 18px; display: grid; gap: 10px; max-width: 72ch; color: var(--bx-ink2)}
+.includes b {color: var(--bx-ink); font-weight: 600}
 .waitlist {display: grid; gap: 18px; max-width: 640px; margin-top: 26px}
 .waitlist fieldset {border: 0; margin: 0; padding: 0; display: grid; gap: 18px; min-width: 0}
 .waitlist fieldset[disabled] {opacity: .55}

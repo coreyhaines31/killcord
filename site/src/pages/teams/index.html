@@ -28,7 +28,7 @@
     <p class="bx-intro">The free app shows one person’s keys on one Mac, and only while it’s awake. Teams covers the whole company, around the clock.</p>
     <div class="bx-grid">
       <article class="bx-card"><span class="bx-led">Company spend</span><h3>Every provider, one company total</h3><p>Anthropic, OpenAI, Google Cloud, Vercel, Cloudflare, and the rest of the APIs the company pays for, by day and month, in one dashboard everyone can check.</p></article>
-      <article class="bx-card"><span class="bx-led">Who spent it</span><h3>Spend by person, from the bill itself</h3><p>Per-person spend from Anthropic’s and OpenAI’s own billing APIs. No proxy sits in front of your traffic, and nothing reads your prompts.</p></article>
+      <article class="bx-card"><span class="bx-led off">Who spent it · Coming soon</span><h3>Spend by person, from the bill itself</h3><p>Per-person spend from Anthropic’s and OpenAI’s own billing APIs. No proxy sits in front of your traffic, and nothing reads your prompts.</p></article>
       <article class="bx-card"><span class="bx-led ca">Always on</span><h3>Alerts while every Mac sleeps</h3><p>Teams checks from the cloud 24/7, so a job that runs away at 3 a.m. pages someone before the invoice does.</p></article>
     </div>
   </div>
@@ -38,11 +38,42 @@
   <div class="bx-wrap">
     <span class="bx-eyebrow">Planned pricing</span>
     <h2 id="pricing-title">Priced by connections, not seats.</h2>
-    <p class="bx-intro">Add everyone on the team at no extra cost. You pay for the provider accounts Teams watches.</p>
+    <p class="bx-intro">You pay a flat monthly price for the number of provider accounts Teams watches. Invite everyone on the team at no extra cost.</p>
     <div class="plans">
-      <article class="bx-card plan"><span class="bx-strip">Solo</span><p class="price">$10<small> a month</small></p><ul><li>3 connections</li><li>Unlimited members</li><li>30-day trial, no card</li></ul></article>
-      <article class="bx-card plan"><span class="bx-strip">Team</span><p class="price">$49<small> a month</small></p><ul><li>10 connections</li><li>Unlimited members</li><li>30-day trial, no card</li></ul></article>
+      <article class="bx-card plan"><span class="bx-strip">Solo</span><p class="price">$10<small> a month</small></p><ul><li>Up to 3 connections</li><li>Unlimited members</li><li>Everything in “Both plans include”</li></ul></article>
+      <article class="bx-card plan"><span class="bx-strip">Team</span><p class="price">$49<small> a month</small></p><ul><li>Up to 10 connections</li><li>Unlimited members</li><li>Everything in “Both plans include”</li></ul></article>
     </div>
+    <p class="fine">Team adds 7 more connections. Nothing else is held back for the bigger plan. There are no usage fees: the price stays the same however much you spend at your providers and however many people you invite.</p>
+
+    <h3 class="plan-head" id="connection">What counts as a connection</h3>
+    <p class="plan-copy">A connection is one provider account that Teams checks with its key, such as your Anthropic organization, your OpenAI organization, or your Vercel team. One key covers everything that account bills for.</p>
+    <div class="plans counts">
+      <article class="bx-card plan"><span class="bx-led">Counts</span><ul><li>Each provider account you connect</li><li>A second account at the same provider, as a second connection</li><li>A connection that’s failing or waiting for a new key, until you remove it</li></ul></article>
+      <article class="bx-card plan"><span class="bx-led off">Doesn’t count</span><ul><li>Members and invites</li><li>Teams, budgets, alerts and exports</li><li>Replacing a key: it stays the same connection</li><li>Connections in the free Mac app, which stay on your Mac</li></ul></article>
+    </div>
+    <p class="fine">At the limit, Teams won’t add another connection until you remove one or upgrade. If you move to a smaller plan, Teams keeps checking your oldest connections, up to the new limit.</p>
+
+    <h3 class="plan-head" id="included">Both plans include</h3>
+    <ul class="includes">
+      <li><b>Company spend by provider.</b> Today and this billing period for each connection, checked every 15 minutes. Anthropic, OpenAI, Google Cloud, Vercel, Cloudflare, Twilio and Neon (Neon reports usage, not dollars).</li>
+      <li><b>Budgets with email alerts.</b> A daily or monthly budget for the whole company, one provider or one connection, with an email at the percentages you pick (50, 80 and 100 by default).</li>
+      <li><b>Members and roles.</b> Invite by email as owner, admin, finance or member, and group people into teams with managers.</li>
+      <li><b>Keys you can’t read back.</b> A key is encrypted when you add it and never shown again, to anyone. Teams only reads billing and never changes provider settings.</li>
+      <li><b>CSV export and audit log.</b> Export what you’re allowed to see. Every key change, role change, export and removal is logged.</li>
+      <li><b>Offboarding.</b> Removing someone ends their access at once and lists the keys they added, so you can rotate them.</li>
+    </ul>
+
+    <h3 class="plan-head" id="soon">Coming soon, in both plans</h3>
+    <ul class="includes soon">
+      <li><b>Spend by person and by key.</b> From Anthropic’s and OpenAI’s own billing data, or assigned by an admin for other providers, with budgets for a person or a team.</li>
+      <li><b>History when you connect.</b> Up to 12 months, where the provider allows it. Until then, Teams starts with the current billing period.</li>
+      <li><b>Teams in the Mac app.</b> Sign in, see your own spend, and move keys from your Mac without pasting them again.</li>
+      <li><b>Alerts on your Mac and in Slack.</b> Alerts go out by email for now.</li>
+    </ul>
+
+    <h3 class="plan-head" id="trial">The trial</h3>
+    <p class="plan-copy">A new workspace gets 30 days with Team’s 10 connections and no card, once per person. Choose Solo or Team before it ends to keep monitoring. If you don’t, Teams stops checking your providers until you do. If a payment fails, monitoring continues for 7 days while the card is retried.</p>
+
     <p class="callout offer"><b>For the first 100 companies on the list:</b> your first 3 months of Team at the Solo price, $10 a month.</p>
     <p class="fine">Planned pricing. Plans and prices can change before Teams launches, and there’s no launch date yet.</p>
   </div>
@@ -105,7 +136,7 @@
     <div class="bx-faq faq-list">
       <details><summary>Is the Mac app still free?</summary><p>Yes. Kill Cord for Mac stays free, with no account, and keeps your keys in your Keychain. Teams is a separate, paid service for companies.</p></details>
       <details><summary>When does Teams launch?</summary><p>There’s no date yet. We’ll open it to a small group of companies first, starting with the waitlist.</p></details>
-      <details><summary>How does it know who spent what?</summary><p>From the providers’ own billing data. Anthropic and OpenAI report usage by API key, and Teams matches each key to the person who owns it, with no proxy and without seeing your requests. Other providers show up in the company total.</p></details>
+      <details><summary>How will it know who spent what?</summary><p>Spend by person is coming soon. It will come from the providers’ own billing data. Anthropic and OpenAI report usage by API key, and Teams matches each key to the person who owns it, with no proxy and without seeing your requests. Other providers show up in the company total.</p></details>
       <details><summary>What happens to my email?</summary><p>Kill Cord stores it with your answers. We use it to tell you when Teams opens. Unsubscribe from any email. <a href="/privacy/#site-title">Privacy details</a>.</p></details>
     </div>
   </div>
