@@ -32,9 +32,9 @@
     "path": "teams/index.html",
     "title": "Kill Cord Teams: Company API Spend, by Person",
     "crumb": "Teams",
-    "description": "Kill Cord Teams shows your company's API spend across every provider, who spent it, and sends alerts while every Mac sleeps. Join the waitlist.",
+    "description": "Kill Cord Teams shows your company's API spend across every provider, sends budget alerts while every Mac sleeps, and will show who spent it. Join the waitlist.",
     "og_title": "Kill Cord Teams: your company's API spend, and who spent it",
-    "og_description": "Company API spend across every provider, spend by person from Anthropic and OpenAI billing, and alerts that run 24/7. Join the waitlist.",
+    "og_description": "Company API spend across every provider, budget alerts that run 24/7, and spend by person coming soon. Priced by connections, not seats.",
     "body_class": "teams-page",
     "updated": "2026-11-24"
   },
