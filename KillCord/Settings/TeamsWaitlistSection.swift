@@ -6,7 +6,8 @@ import SwiftUI
 struct TeamsWaitlistSection: View {
     static let url = URL(string: "https://killcord.app/teams/?ref=app")!
     static let title = "Kill Cord Teams for companies"
-    static let line = "Company API spend, who spent it, and alerts while every Mac is asleep. Join the waitlist."
+    static let line = "Company API spend and alerts while every Mac is asleep. "
+        + "Spend by person is coming soon. Join the waitlist."
 
     var body: some View {
         Section {
