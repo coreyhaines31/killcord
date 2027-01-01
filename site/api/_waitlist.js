@@ -71,7 +71,7 @@ function siteUrl() {
 function welcomeText(unsubscribeUrl) {
   return `You're on the list.
 
-Kill Cord Teams gives your company one total for every API it pays for, shows who spent it, and keeps sending alerts while every Mac is asleep. I'm opening it to a small group of companies first, starting with this list. If yours is one of the first 100, your first 3 months of Team are at the Solo price.
+Kill Cord Teams gives your company one total for every API it pays for and keeps sending alerts while every Mac is asleep. Spend by person is coming soon. I'm opening it to a small group of companies first, starting with this list. If yours is one of the first 100, your first 3 months of Team are at the Solo price.
 
 One question, so I build the right parts first:
 
